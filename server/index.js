@@ -227,6 +227,7 @@ io.on("connection", (socket) => {
   socket.on("su:act", (a, ack) => {
     const r = room;
     if (r?.game !== "sudoku" || !r.state || !a) return ack?.({ error: "Kein Sudoku-Spiel." });
+    if (a.type === "finish" && !isHost(r, me)) return ack?.({ error: "Nur der Host kann die Partie auswerten." });
     const res = suAct(r.state, r.players.indexOf(me), a, Date.now());
     if (res.error) return ack?.({ error: res.error });
     r.state = res.state; push(r); ack?.({ wrong: !!res.wrong });

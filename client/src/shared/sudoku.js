@@ -110,8 +110,8 @@ export function act(st, pi, a, now) {
   const s = structuredClone(st);
   const err = (error) => ({ error });
   if (s.stage !== "play") return err("Die Partie ist vorbei.");
+  // Ob der Spieler Host ist, prüft der Server – nur er weiß, wer das gerade ist (z. B. wenn der erste Spieler offline ist)
   if (a.type === "finish") {
-    if (pi !== 0) return err("Nur der Host kann die Partie auswerten.");
     finish(s, now);
     return { state: s };
   }
