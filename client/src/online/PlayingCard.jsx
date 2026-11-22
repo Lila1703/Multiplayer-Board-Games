@@ -1,6 +1,7 @@
-import { SUITS, SUIT_NAMES, RANKS, isRed, suit, rank, cardName } from "../shared/cards";
+import { SUITS, SUIT_NAMES, RANKS, isRed, suit, rank, cardName, cardCount } from "../shared/cards";
 import { cx } from "../cx";
 import "./Schwimmen.css"; // Aussehen der Karten (.scard)
+import "./CardBack.css"; // Rückseite und Fächer der Mitspieler (.scard.back, .handbacks)
 
 const CORNERS = ["tl", "tr", "bl", "br"];
 
@@ -15,6 +16,19 @@ export function PlayingCard({ suitIndex, rankText, label, sel, small, className,
       <span className="suit" aria-hidden="true">{SUITS[suitIndex]}</span>
       {children}
     </button>
+  );
+}
+
+// Verdeckte Hand eines Spielers: so viele Rückseiten, wie er Karten hat, aufgefächert wie am Tisch.
+// Die Zahl steht nur noch im Tooltip und für Screenreader da.
+export function HandBacks({ count }) {
+  if (!count) return null;
+  const mid = (count - 1) / 2;
+  const spread = Math.max(mid, 3); // wenige Karten stehen fast gerade, erst ab sieben ist der Fächer ganz offen
+  return (
+    <div className="handbacks" role="img" aria-label={cardCount(count)} title={cardCount(count)} style={{ "--n": Math.max(count - 1, 1) }}>
+      {Array.from({ length: count }, (_, i) => <span key={i} className="scard back" style={{ "--t": (i - mid) / spread }} />)}
+    </div>
   );
 }
 

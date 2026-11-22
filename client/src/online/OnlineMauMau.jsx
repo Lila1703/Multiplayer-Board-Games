@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { SUITS, SUIT_NAMES, isRed, suit, cardCount } from "../shared/cards";
 import { playable, isJack } from "../shared/maumau";
 import { cx } from "../cx";
-import { SkatCard as Card, SuitName } from "./PlayingCard";
+import { SkatCard as Card, HandBacks, SuitName } from "./PlayingCard";
 import { GameHeader, AfterGame } from "./GameParts";
 import "./MauMau.css";
 
@@ -44,9 +44,10 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
             <div key={i} className={cx("seat", i === s.cur && !over && "active", pl >= 0 && "out")}>
               <div className="seatname">{p.name}{i === mine ? " (du)" : ""}{p.connected ? "" : " – offline"}</div>
               <div className="tags">
-                {pl >= 0 ? <span className="tag closed">fertig · Platz {pl + 1}</span> : <span className="tag">{cardCount(s.counts[i])}</span>}
+                {pl >= 0 && <span className="tag closed">fertig · Platz {pl + 1}</span>}
                 {pl < 0 && s.counts[i] === 1 && <span className="tag closed">Mau!</span>}
               </div>
+              <HandBacks count={s.counts[i]} />
             </div>
           );
         })}

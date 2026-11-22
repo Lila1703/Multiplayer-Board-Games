@@ -252,7 +252,8 @@ Technik: **JavaScript** durchgehend, im Browser **React 19** mit **Vite**, auf d
 │       │   ├── Online.jsx   Verbindung zum Server, Startseite (Name, Beitreten, Raum erstellen), Verlassen
 │       │   ├── Lobby.jsx    Lobby am Handy und am Fernseher: Spielauswahl, Optionen, QR-Code, Spielerliste
 │       │   ├── GameParts.jsx    Bausteine aller Online-Spiele: Kopfzeile, „Nochmal spielen“, „Nächste Runde“
-│       │   ├── PlayingCard.jsx  Spielkarte mit französischem Blatt (Schwimmen, Mau-Mau, Durak)
+│       │   ├── PlayingCard.jsx  Spielkarte mit französischem Blatt (Schwimmen, Mau-Mau, Durak) und die
+│       │   │                    verdeckten Hände der Spieler (Rückseite mit Logo: CardBack.css)
 │       │   └── Online<Spiel>.jsx + <Spiel>.css   Online-Ansicht jedes Spiels
 │       ├── shared/          Spiellogik ohne React, die Server und Browser gemeinsam nutzen
 │       │   ├── <spiel>.js   Regeln eines Spiels

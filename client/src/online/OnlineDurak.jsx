@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { SUITS, cardCount } from "../shared/cards";
 import { RANKS, MAX_ATTACK, suit, rank, cardName, beats, attackers, openCards, canThrow, canShift, shiftTo } from "../shared/durak";
 import { cx } from "../cx";
-import { PlayingCard, SuitName } from "./PlayingCard";
+import { PlayingCard, HandBacks, SuitName } from "./PlayingCard";
 import { GameHeader, AfterGame } from "./GameParts";
 import "./Schwimmen.css"; // Flächen, Sitze, Knöpfe und Karten (.sw, .seat, .scard)
-import "./MauMau.css"; // verdeckter Stapel und Fächer der eigenen Hand (.scard.back, .mm-hand, .fan)
+import "./MauMau.css"; // Fächer der eigenen Hand (.mm-hand, .fan)
 import "./Durak.css";
 
 // Karte des 36er-Blatts, sieht aus wie die Karten bei Schwimmen. Trumpfkarten sind leicht golden getönt.
@@ -101,13 +101,13 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
           return (
             <div key={i} className={cx("seat", awaited.includes(i) && "active", pl >= 0 && "out", i === mine && "me")}>
               <div className="seatname">{p.name}{i === mine && <span className="lg-only"> (du)</span>}{p.connected ? "" : " – offline"}</div>
-              {/* Am Handy steht alles in einer Zeile: Die Wörter fallen weg (lg-only), es bleiben Kartenzahl und Symbol */}
+              {/* Am Handy stehen Name und Rolle in einer Zeile: Die Wörter fallen weg (lg-only), es bleibt das Symbol */}
               <div className="tags">
-                {pl >= 0 ? <span className="tag closed">fertig<span className="lg-only"> · Platz {pl + 1}</span></span>
-                  : <span className="tag dk-count" title={cardCount(s.counts[i])}>{s.counts[i]}<span className="lg-only"> {s.counts[i] === 1 ? "Karte" : "Karten"}</span></span>}
+                {pl >= 0 && <span className="tag closed">fertig<span className="lg-only"> · Platz {pl + 1}</span></span>}
                 {!over && i === s.def && <span className="tag closed" title="wird angegriffen">🛡️<span className="lg-only"> {s.taking ? "nimmt auf" : "verteidigt"}</span></span>}
                 {!over && pl < 0 && atts.includes(i) && <span className="tag" title="greift an">⚔️<span className="lg-only"> {i === s.att ? "greift an" : "greift mit an"}</span></span>}
               </div>
+              <HandBacks count={s.counts[i]} />
             </div>
           );
         })}
@@ -116,9 +116,7 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
       <section className="panel felt">
         <h3>Tisch</h3>
         <div className="dk-top">
-          {s.deck > 1 && (
-            <button className="scard small back" disabled aria-label={`Stapel mit ${cardCount(s.deck)}`}><span aria-hidden="true">{s.deck}</span></button>
-          )}
+          {s.deck > 1 && <button className="scard small back" disabled aria-label={`Stapel mit ${cardCount(s.deck)}`} />}
           {s.deck > 0 && <DCard id={s.trumpCard} trump={s.trump} className="small" />}
           <div className="dk-info">
             <span>Trumpf: <SuitName suitIndex={s.trump} /></span>

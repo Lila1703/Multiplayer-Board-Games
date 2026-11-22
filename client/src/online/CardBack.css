@@ -1,0 +1,54 @@
+/* Kartenrückseite mit SynCard-Logo: der verdeckte Stapel und die Hände der Spieler (Mau-Mau, Durak) */
+.scard.back {
+  border: 3px solid #fff; color: #fff;
+  background: url("/syncard-logo.webp") 50% var(--logo-y, 50%) / 86% auto no-repeat, radial-gradient(circle at 50% 42%, #4a2391, #170a31 80%);
+}
+.scard.back::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(196, 140, 255, 0.5); border-radius: 4px; }
+
+/* Stapel: unten steht, wie viele Karten noch da sind, das Logo rückt dafür nach oben */
+button.scard.back { --logo-y: 26%; }
+.scard.back span {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); min-width: 2em; padding: 1px 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55); font-weight: 800; font-size: 1.05rem; line-height: 1.35; text-align: center; font-variant-numeric: tabular-nums;
+}
+.scard.small.back { --logo-y: 50%; }
+.scard.small.back::before { inset: 2px; }
+.scard.back:enabled { box-shadow: 0 0 0 3px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.45); }
+
+/* Verdeckte Hand eines Spielers als Fächer. --cw = Kartenbreite, --step = Abstand von Karte zu Karte, --arc = Wölbung:
+   Reicht der Platz nicht, rücken die Karten enger zusammen. --t (−1 … 1) = Platz der Karte im Fächer (siehe HandBacks). */
+.handbacks {
+  --cw: 52px; --step: 27px; --arc: 6px;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, var(--step))) var(--cw);
+  margin-top: 10px; padding: 0 7px 7px;
+}
+.handbacks .scard {
+  width: var(--cw); height: calc(var(--cw) * 10 / 7); border-width: 2px; border-radius: 6px; pointer-events: none;
+  transform: translateY(calc(var(--t) * var(--t) * var(--arc))) rotate(calc(var(--t) * 7deg)); transform-origin: 50% 100%;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
+}
+.handbacks .scard::before { inset: 2px; border-radius: 3px; }
+
+/* Die Sitze teilen sich die ganze Breite, damit die Fächer Platz haben */
+.mm .seats, .dk .seats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* Mau-Mau hat selten Schildchen: Sie stehen neben dem Namen, sonst bliebe darunter eine leere Zeile */
+.sw.mm .seat { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 6px; }
+.sw.mm .seatname { flex: 1 1 0; min-width: 0; }
+.sw.mm .tags { flex: none; margin: 0; min-height: 0; }
+.sw.mm .handbacks { flex: 1 1 100%; min-width: 0; }
+
+/* Handy: So flach wie möglich – die Karten stecken unten im Feld, zu sehen ist nur die obere Hälfte mit dem Logo */
+@media (max-width: 600px), (max-height: 480px) {
+  .sw.mm .seat, .sw.dk .seat { padding-bottom: 0; overflow: hidden; }
+  .handbacks { --cw: 38px; --step: 20px; --arc: 3px; height: 38px; margin-top: 5px; padding: 0 4px; }
+  .handbacks .scard { --logo-y: 10%; }
+}
+/* Handy hochkant: zwei Spalten (ab fünf Spielern drei), Name und Schildchen in einer Zeile */
+@media (max-width: 600px) {
+  .mm .seats, .dk .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mm .seats:has(> :nth-child(5)), .dk .seats:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sw.mm .seat, .sw.dk .seat { align-content: flex-start; gap: 0 4px; padding: 5px 8px 0; }
+  .sw.dk .seatname { flex: 1 1 0; }
+  .sw.dk .tags { flex: none; flex-wrap: nowrap; gap: 4px; }
+  .sw.dk .handbacks { flex: 1 1 100%; min-width: 0; }
+}

@@ -40,6 +40,8 @@ main.tv header .status { font-size: 1rem; }
 .dk.tv .dk-top { zoom: 1.2; }
 .sr.tv .felt-row { zoom: 1.45; }
 .sw.tv .seats { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+/* Mau-Mau und Durak: alle Spieler samt Kartenfächer in einer Zeile */
+.mm.tv .seats, .dk.tv .seats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 /* Sternbilder: Hände in zwei Spalten, damit alle auf einen Blick zu sehen sind */
 .sb.tv .hands { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 /* Kniffel: Block mit allen Spalten, Zeilen etwas enger */
