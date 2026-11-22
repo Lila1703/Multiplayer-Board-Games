@@ -26,8 +26,6 @@
 
 /* Handy hochkant: Alles über der eigenen Hand ist so flach wie möglich, damit der Tisch ohne Scrollen zu sehen ist */
 @media (max-width: 600px) {
-  /* Spieler: Name und Rolle in einer Zeile. Statt „(du)“ ist der eigene Name farbig – so bleibt mehr Platz für die Namen. */
-  .sw.dk .seat.me .seatname { color: var(--accent); }
   .sw.dk .tag { padding: 1px 6px; }
   /* Tisch: statt Überschrift, Stapel und Trumpfkarte nur eine Zeile mit Trumpf und Zahlen */
   .sw.dk .felt h3, .sw.dk .dk-top .scard { display: none; }

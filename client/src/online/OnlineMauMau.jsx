@@ -30,6 +30,8 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
   const drawLabel = s.pending ? `${s.pending} Karten ziehen` : "Karte ziehen";
   const draw = myTurn && !s.drew ? () => act({ type: "draw" }) : undefined;
   const order = over ? [...s.done, s.loser] : []; // Rangliste am Ende
+  // Oben stehen nur die Mitspieler, angefangen beim nächsten nach mir. Der Fernseher hat keinen Platz (mine = -1) und zeigt alle.
+  const others = room.players.map((_, k) => (mine + 1 + k) % room.players.length).filter((i) => i !== mine);
 
   return (
     <main className={cx("sw mm", tv && "tv")}>
@@ -38,13 +40,13 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
       </GameHeader>
 
       <section className="seats">
-        {room.players.map((p, i) => {
-          const pl = s.done.indexOf(i);
+        {others.map((i) => {
+          const p = room.players[i], pl = s.done.indexOf(i);
           return (
             <div key={i} className={cx("seat", i === s.cur && !over && "active", pl >= 0 && "out")}>
-              <div className="seatname">{p.name}{i === mine ? " (du)" : ""}{p.connected ? "" : " – offline"}</div>
+              <div className="seatname">{p.name}{p.connected ? "" : " – offline"}</div>
               <div className="tags">
-                {pl >= 0 && <span className="tag closed">fertig · Platz {pl + 1}</span>}
+                {pl >= 0 && <span className="tag closed">fertig<span className="lg-only"> · Platz {pl + 1}</span></span>}
                 {pl < 0 && s.counts[i] === 1 && <span className="tag closed">Mau!</span>}
               </div>
               <HandBacks count={s.counts[i]} />

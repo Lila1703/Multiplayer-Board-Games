@@ -70,6 +70,8 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
   const A = s.names[s.att], D = s.names[s.def];
   const next = s.names[shiftTo(s)]; // wer nach dem Schieben angegriffen würde
   const shiftHint = hand.some(shifts) ? ` Mit einer Karte mit Pfeil (→) schiebst du den Angriff weiter an ${next}.` : "";
+  // Oben stehen nur die Mitspieler, angefangen beim nächsten nach mir. Der Fernseher hat keinen Platz (mine = -1) und zeigt alle.
+  const others = room.players.map((_, k) => (mine + 1 + k) % room.players.length).filter((i) => i !== mine);
 
   const hint = err || (over ? ""
     : place >= 0 ? `Du bist fertig (Platz ${place + 1}) – schau den anderen zu.`
@@ -96,11 +98,11 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
       </GameHeader>
 
       <section className="seats">
-        {room.players.map((p, i) => {
-          const pl = s.done.indexOf(i);
+        {others.map((i) => {
+          const p = room.players[i], pl = s.done.indexOf(i);
           return (
-            <div key={i} className={cx("seat", awaited.includes(i) && "active", pl >= 0 && "out", i === mine && "me")}>
-              <div className="seatname">{p.name}{i === mine && <span className="lg-only"> (du)</span>}{p.connected ? "" : " – offline"}</div>
+            <div key={i} className={cx("seat", awaited.includes(i) && "active", pl >= 0 && "out")}>
+              <div className="seatname">{p.name}{p.connected ? "" : " – offline"}</div>
               {/* Am Handy stehen Name und Rolle in einer Zeile: Die Wörter fallen weg (lg-only), es bleibt das Symbol */}
               <div className="tags">
                 {pl >= 0 && <span className="tag closed">fertig<span className="lg-only"> · Platz {pl + 1}</span></span>}

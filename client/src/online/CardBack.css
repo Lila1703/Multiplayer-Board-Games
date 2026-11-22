@@ -30,7 +30,8 @@ button.scard.back { --logo-y: 26%; }
 .handbacks .scard::before { inset: 2px; border-radius: 3px; }
 
 /* Die Sitze teilen sich die ganze Breite, damit die Fächer Platz haben */
-.mm .seats, .dk .seats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.mm .seats, .dk .seats { display: flex; flex-wrap: wrap; }
+.sw.mm .seat, .sw.dk .seat { flex: 1 1 150px; min-width: 0; }
 /* Mau-Mau hat selten Schildchen: Sie stehen neben dem Namen, sonst bliebe darunter eine leere Zeile */
 .sw.mm .seat { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 6px; }
 .sw.mm .seatname { flex: 1 1 0; min-width: 0; }
@@ -43,11 +44,10 @@ button.scard.back { --logo-y: 26%; }
   .handbacks { --cw: 38px; --step: 20px; --arc: 3px; height: 38px; margin-top: 5px; padding: 0 4px; }
   .handbacks .scard { --logo-y: 10%; }
 }
-/* Handy hochkant: zwei Spalten (ab fünf Spielern drei), Name und Schildchen in einer Zeile */
+/* Handy hochkant: zwei Felder pro Zeile (bei genau drei und ab fünf Feldern drei), Name und Schildchen in einer Zeile */
 @media (max-width: 600px) {
-  .mm .seats, .dk .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mm .seats:has(> :nth-child(5)), .dk .seats:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sw.mm .seat, .sw.dk .seat { align-content: flex-start; gap: 0 4px; padding: 5px 8px 0; }
+  .sw.mm .seat, .sw.dk .seat { flex-basis: 40%; align-content: flex-start; gap: 0 4px; padding: 5px 8px 0; }
+  .seats:has(> :nth-child(3):last-child) > .seat, .seats:has(> :nth-child(5)) > .seat { flex-basis: 30%; }
   .sw.dk .seatname { flex: 1 1 0; }
   .sw.dk .tags { flex: none; flex-wrap: nowrap; gap: 4px; }
   .sw.dk .handbacks { flex: 1 1 100%; min-width: 0; }
