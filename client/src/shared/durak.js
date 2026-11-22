@@ -1,6 +1,7 @@
 // Spiellogik für Durak – wird vom Server benutzt (Mischen, Prüfen) und vom Browser (Anzeige).
 // 36 Karten: id 0..35, Farbe = floor(id / 9) (Kreuz, Pik, Herz, Karo), Wert = id % 9 (6, 7, 8, 9, 10, B, D, K, A).
-import { SUIT_NAMES, rankName, shuffle } from "./schwimmen.js";
+import { SUIT_NAMES, rankName, cardCount } from "./cards.js";
+import { shuffle } from "./random.js";
 
 export const HAND = 6; // so viele Karten hat jeder nach dem Geben und nach dem Nachziehen
 export const MAX_ATTACK = 6; // höchstens so viele Angriffskarten pro Angriff
@@ -78,7 +79,7 @@ function endBout(s) {
   if (took) s.hands[d].push(...cards); else s.discard += cards.length;
   s.last = { table: s.table, took, def: d };
   s.table = []; s.taking = false; s.passed = [];
-  s.msg = took ? `${s.names[d]} nimmt ${cards.length} ${cards.length === 1 ? "Karte" : "Karten"} auf.` : `${s.names[d]} hat alles abgewehrt – die Karten kommen weg.`;
+  s.msg = took ? `${s.names[d]} nimmt ${cardCount(cards.length)} auf.` : `${s.names[d]} hat alles abgewehrt – die Karten kommen weg.`;
   for (const i of order) while (s.hands[i].length < HAND && s.deck.length) s.hands[i].push(s.deck.pop());
   // Wer jetzt keine Karten mehr hat (der Stapel ist dann leer), ist fertig
   const out = order.filter((i) => !s.hands[i].length);

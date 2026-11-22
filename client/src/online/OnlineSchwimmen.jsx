@@ -1,22 +1,12 @@
 import { useState, useEffect } from "react";
-import { SUITS, RANKS, LIVES, suit, rank, cardName, score, fmt, canRenew } from "../shared/schwimmen";
+import { LIVES, score, fmt, canRenew } from "../shared/schwimmen";
+import { cx } from "../cx";
+import { SkatCard as Card } from "./PlayingCard";
+import { GameHeader, AfterGame, NextRound } from "./GameParts";
 import "./Schwimmen.css";
 
-// Spielkarte des Skatblatts (auch für Mau-Mau). className = zusätzliche Klassen, children = Zusätze auf der Karte.
-export function Card({ id, sel, small, className = "", onClick, children }) {
-  const red = suit(id) >= 2;
-  return (
-    <button className={"scard" + (red ? " red" : "") + (sel ? " sel" : "") + (small ? " small" : "") + (className && " " + className)}
-      disabled={!onClick} onClick={onClick} aria-label={cardName(id)} aria-pressed={onClick ? !!sel : undefined}>
-      {["tl", "tr", "bl", "br"].map((c) => <span key={c} className={"corner " + c} aria-hidden="true">{RANKS[rank(id)]}</span>)}
-      <span className="suit" aria-hidden="true">{SUITS[suit(id)]}</span>
-      {children}
-    </button>
-  );
-}
-
 // Leben: Herzen, danach schwimmt man (Animation), danach ist man untergegangen
-export function Lives({ lives }) {
+function Lives({ lives }) {
   if (lives < 0) return <span className="lives sunk" title="Untergegangen – raus"><span className="bubbles">🫧</span> untergegangen</span>;
   if (lives === 0) return (
     <span className="lives swim" title="Schwimmt – beim nächsten Verlust ist man raus">
@@ -41,6 +31,7 @@ export default function OnlineSchwimmen({ room, me, socket, onLeave }) {
   useEffect(() => { setSel(null); setErr(""); }, [s.cur, s.roundNo, s.stage]);
 
   const act = (a) => socket.emit("s:act", a, (res) => setErr(res?.error || ""));
+  // Eine Karte antippen: erst eine aus der Hand oder der Mitte wählen, dann eine von der anderen Seite – das tauscht
   const pick = (from, id) => {
     if (!sel || sel.from === from) return setSel(sel?.id === id ? null : { from, id });
     act({ type: "swap", hand: from === "hand" ? id : sel.id, middle: from === "middle" ? id : sel.id });
@@ -53,16 +44,14 @@ export default function OnlineSchwimmen({ room, me, socket, onLeave }) {
     : playing ? `${who.name} ist dran …` : "");
 
   return (
-    <main className={"sw" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Schwimmen · {room.code}</h1>
-        <div className="status" aria-live="polite"><b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"} · Runde {s.roundNo}</div>
-      </header>
+    <main className={cx("sw", tv && "tv")}>
+      <GameHeader title={`Schwimmen · ${room.code}`} onLeave={onLeave}>
+        <b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"} · Runde {s.roundNo}
+      </GameHeader>
 
       <section className="seats">
         {room.players.map((p, i) => (
-          <div key={i} className={"seat" + (i === s.cur && playing ? " active" : "") + (s.lives[i] < 0 ? " out" : "")}>
+          <div key={i} className={cx("seat", i === s.cur && playing && "active", s.lives[i] < 0 && "out")}>
             <div className="seatname">
               {p.name}{i === mine ? " (du)" : ""}{p.connected ? "" : " – offline"}
             </div>
@@ -119,7 +108,7 @@ export default function OnlineSchwimmen({ room, me, socket, onLeave }) {
           {s.result.closer !== null && s.result.instant === null && <p>{s.names[s.result.closer]} hat zugemacht.</p>}
           <div className="results">
             {s.names.map((n, i) => s.result.pts[i] !== null && (
-              <div key={i} className={"res" + (s.result.losers.includes(i) ? " lost" : "")}>
+              <div key={i} className={cx("res", s.result.losers.includes(i) && "lost")}>
                 <div className="res-head">
                   <b>{n}</b><span>{fmt(s.result.pts[i])} Punkte</span>
                 </div>
@@ -135,11 +124,8 @@ export default function OnlineSchwimmen({ room, me, socket, onLeave }) {
             ))}
           </div>
           {s.result.rescued && <p>Alle wären gleichzeitig untergegangen – deshalb geht keiner unter.</p>}
-          {s.stage === "between" && (tv ? <p>Die nächste Runde startet ihr am Handy.</p>
-            : <div className="opts"><button className="wide on" onClick={() => act({ type: "next" })}>Nächste Runde</button></div>)}
-          {s.stage === "over" && (me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>)}
+          {s.stage === "between" && <NextRound tv={tv} onNext={() => act({ type: "next" })} />}
+          {s.stage === "over" && <AfterGame me={me} socket={socket} />}
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

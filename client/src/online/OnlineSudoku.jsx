@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { LIVES, PENALTY, LEVEL_NAMES, row, col, sees } from "../shared/sudoku";
+import { LIVES, PENALTY, LEVEL_NAMES, DIGITS, row, col, sees } from "../shared/sudoku";
+import { cx } from "../cx";
+import { GameHeader, AfterGame } from "./GameParts";
 import "./Sudoku.css";
 
-const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// Millisekunden als „m:ss“
 const fmtTime = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 
 function Hearts({ lives }) {
@@ -108,21 +110,18 @@ function Board({ room, me, socket, onLeave }) {
 
   return (
     <main className="su">
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Sudoku Battle · {room.code}</h1>
-        <div className="status" aria-live="off">
-          {LEVEL_NAMES[s.level]} · Zeit <b>{fmtTime(timeOf(my))}</b>
-          {my.errors > 0 && ` (mit ${my.errors * PENALTY / 1000} s Strafe)`} · <Hearts lives={my.lives} />
-        </div>
-      </header>
+      {/* Die Uhr ändert sich jede Sekunde – das soll kein Screenreader vorlesen */}
+      <GameHeader title={`Sudoku Battle · ${room.code}`} onLeave={onLeave} live="off">
+        {LEVEL_NAMES[s.level]} · Zeit <b>{fmtTime(timeOf(my))}</b>
+        {my.errors > 0 && ` (mit ${my.errors * PENALTY / 1000} s Strafe)`} · <Hearts lives={my.lives} />
+      </GameHeader>
 
       <div className="su-layout">
         <section className="su-rivals" aria-label="Spieler">
           {room.players.map((p, i) => {
             const st = s.players[i];
             return (
-              <div key={i} className={"su-rival" + (i === mine ? " me" : "") + (st.outAt !== null ? " out" : st.doneAt !== null ? " done" : "")}>
+              <div key={i} className={cx("su-rival", i === mine && "me", st.outAt !== null ? "out" : st.doneAt !== null && "done")}>
                 <div className="su-rival-head">
                   <span className="su-name">{p.name}{i === mine ? " (du)" : ""}{p.connected ? "" : " – offline"}</span>
                   <Hearts lives={st.lives} />
@@ -139,10 +138,11 @@ function Board({ room, me, socket, onLeave }) {
         <div className="su-grid" role="group" aria-label="Sudoku" ref={grid}>
           {s.puzzle.map((given, i) => {
             const d = s.grid[i], w = s.wrong[i];
-            const cls = "su-cell" + (given ? " given" : d ? " ok" : w ? " bad" : "")
-              + (i === sel ? " sel" : sel !== null && sees(i, sel) ? " peer" : "")
-              + (selDigit && i !== sel && (d === selDigit || w === selDigit) ? " same" : "")
-              + (col(i) % 3 === 2 && col(i) < 8 ? " br" : "") + (row(i) % 3 === 2 && row(i) < 8 ? " bb" : "");
+            const cls = cx("su-cell",
+              given ? "given" : d ? "ok" : w && "bad",
+              i === sel ? "sel" : sel !== null && sees(i, sel) && "peer", // gewähltes Feld, dazu Zeile, Spalte und Block
+              selDigit && i !== sel && (d === selDigit || w === selDigit) && "same", // dieselbe Ziffer woanders
+              col(i) % 3 === 2 && col(i) < 8 && "br", row(i) % 3 === 2 && row(i) < 8 && "bb"); // dicke Linien zwischen den Blöcken
             return (
               <button key={i} className={cls} onClick={() => setSel(i)} aria-pressed={i === sel}
                 aria-label={`Zeile ${row(i) + 1}, Spalte ${col(i) + 1}: ${d || (w ? `${w}, falsch` : "leer")}`}>
@@ -193,10 +193,10 @@ function Board({ room, me, socket, onLeave }) {
               {confirmEnd ? (
                 <>
                   <span>Partie für alle beenden und jetzt auswerten?</span>
-                  <button className="ghost" style={{ margin: 0 }} onClick={() => { socket.emit("su:act", { type: "finish" }); setConfirmEnd(false); }}>Ja, auswerten</button>
-                  <button className="ghost" style={{ margin: 0 }} onClick={() => setConfirmEnd(false)}>Abbrechen</button>
+                  <button className="ghost" onClick={() => { socket.emit("su:act", { type: "finish" }); setConfirmEnd(false); }}>Ja, auswerten</button>
+                  <button className="ghost" onClick={() => setConfirmEnd(false)}>Abbrechen</button>
                 </>
-              ) : <button className="ghost" style={{ margin: 0 }} onClick={() => setConfirmEnd(true)}>Partie jetzt auswerten</button>}
+              ) : <button className="ghost" onClick={() => setConfirmEnd(true)}>Partie jetzt auswerten</button>}
             </div>
           )}
         </section>
@@ -220,9 +220,7 @@ function Board({ room, me, socket, onLeave }) {
               </li>
             ))}
           </ol>
-          {me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>}
+          <AfterGame me={me} socket={socket} />
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

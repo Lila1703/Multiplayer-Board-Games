@@ -33,14 +33,21 @@ export default function App() {
   const [gameId, setGameId] = useState(null);
 
   if (view === "online") return <Online onBack={() => setView(null)} />;
+
   const game = LOCAL_GAMES.find((g) => g.id === gameId);
-  if (view === "local" && game) return <Suspense fallback={<main><p className="hint">Lädt …</p></main>}><game.Component onBack={() => setGameId(null)} /></Suspense>;
+  if (view === "local" && game) {
+    return (
+      <Suspense fallback={<main><p className="hint">Lädt …</p></main>}>
+        <game.Component onBack={() => setGameId(null)} />
+      </Suspense>
+    );
+  }
 
   if (view === "local") {
     return (
       <main className="hub">
         <header>
-          <button className="ghost" style={{ margin: 0 }} onClick={() => setView(null)}>← Hauptmenü</button>
+          <button className="ghost" onClick={() => setView(null)}>← Hauptmenü</button>
           <h1>Lokal spielen</h1>
         </header>
         <h2 className="section-label">Spiel auswählen</h2>

@@ -1,5 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { COLORS, color, num, copies, cardName, MAX_HINTS, MAX_CLOUDS, hintHits, score, finalScore, rating } from "../shared/sternbilder";
+import { cx } from "../cx";
+import { GameHeader, AfterGame } from "./GameParts";
 import "./Sternbilder.css";
 
 const COL = ["red", "blue", "green", "yellow", "white"];
@@ -47,8 +49,7 @@ function useFlip(ref, skip) {
 function Card({ k, id, small, sel, hot, shown, onClick }) {
   const known = id ?? k?.id;
   const c = known != null ? color(known) : k?.c, n = known != null ? num(known) : k?.n;
-  const cls = "stcard" + (c != null ? " " + COL[c] : " unknown") + (known == null ? " hidden" : "") + (small ? " small" : "")
-    + (sel ? " sel" : "") + (hot ? " hot" : "") + (shown ? " shown" : "");
+  const cls = cx("stcard", c != null ? COL[c] : "unknown", known == null && "hidden", small && "small", sel && "sel", hot && "hot", shown && "shown");
   const name = (known != null ? cardName(known) : `Deine Karte: ${c != null ? COLORS[c] : "Farbe ?"}, ${n ?? "Zahl ?"}`) + (shown ? " – gerade ausgewählt" : "");
   return (
     <button className={cls} disabled={!onClick} onClick={onClick} aria-label={name} title={name} aria-pressed={sel || undefined}>
@@ -159,9 +160,9 @@ function MyHand({ cards, sel, sortable, onTap, onReorder }) {
   };
 
   return (
-    <div className={"cards mine" + (sortable ? " sortable" : "")} ref={box}>
+    <div className={cx("cards mine", sortable && "sortable")} ref={box}>
       {cards.map((k) => (
-        <div className={"slotwrap" + (dragU === k.u ? " dragging" : "")} key={k.u} data-u={k.u} onPointerDown={sortable ? (e) => down(e, k.u) : undefined}>
+        <div className={cx("slotwrap", dragU === k.u && "dragging")} key={k.u} data-u={k.u} onPointerDown={sortable ? (e) => down(e, k.u) : undefined}>
           {/* Maus und Finger laufen über onPointerDown (Antippen oder Ziehen), onClick ist nur noch für die Tastatur da */}
           <Card k={k} sel={sel === k.u} hot={k.hot > 0} onClick={sortable ? (e) => { if (e.detail === 0) onTap(k.u); } : undefined} />
           {(k.notC.length > 0 || k.notN.length > 0) && k.id == null && (
@@ -180,10 +181,10 @@ function Tokens({ hints, clouds }) {
   return (
     <div className="tokens">
       <span className="tok-group" aria-label={`${hints} von ${MAX_HINTS} Hinweisen`} title="Hinweise">
-        {Array.from({ length: MAX_HINTS }, (_, i) => <span key={i} className={"tok hint" + (i < hints ? " on" : "")} aria-hidden="true">✦</span>)}
+        {Array.from({ length: MAX_HINTS }, (_, i) => <span key={i} className={cx("tok hint", i < hints && "on")} aria-hidden="true">✦</span>)}
       </span>
       <span className="tok-group" aria-label={`${clouds} von ${MAX_CLOUDS} Wolken`} title="Wolken – bei drei ist die Nacht verloren">
-        {Array.from({ length: MAX_CLOUDS }, (_, i) => <span key={i} className={"tok cloud" + (i < clouds ? " on" : "")} aria-hidden="true">☁</span>)}
+        {Array.from({ length: MAX_CLOUDS }, (_, i) => <span key={i} className={cx("tok cloud", i < clouds && "on")} aria-hidden="true">☁</span>)}
       </span>
     </div>
   );
@@ -248,16 +249,12 @@ export default function OnlineSternbilder({ room, me, socket, onLeave }) {
   const total = finalScore(s);
 
   return (
-    <main className={"sb" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Sternbilder · {room.code}</h1>
-        <div className="status" aria-live="polite">
-          Stapel: <b>{s.deckCount}</b> · Punkte: <b>{score(s)}</b>
-          {s.memory && <> · <span className="mode" title="Hinweise bleiben nur sichtbar, bis der Empfänger am Zug war">Gedächtnis-Modus</span></>}
-          {s.finalLeft !== null && playing && <> · <span className="final">Letzte Runde: noch {s.finalLeft} {s.finalLeft === 1 ? "Zug" : "Züge"}</span></>}
-        </div>
-      </header>
+    <main className={cx("sb", tv && "tv")}>
+      <GameHeader title={`Sternbilder · ${room.code}`} onLeave={onLeave}>
+        Stapel: <b>{s.deckCount}</b> · Punkte: <b>{score(s)}</b>
+        {s.memory && <> · <span className="mode" title="Hinweise bleiben nur sichtbar, bis der Empfänger am Zug war">Gedächtnis-Modus</span></>}
+        {s.finalLeft !== null && playing && <> · <span className="final">Letzte Runde: noch {s.finalLeft} {s.finalLeft === 1 ? "Zug" : "Züge"}</span></>}
+      </GameHeader>
 
       <div className="sb-layout"><div className="sb-main">
         <section className="panel sky">
@@ -277,7 +274,7 @@ export default function OnlineSternbilder({ room, me, socket, onLeave }) {
           <h3>{tv ? "Spieler – jeder sieht am Handy die Karten der anderen" : "Mitspieler"}</h3>
           <div className="hands">
             {others.map((p) => (
-              <div key={p} className={"ohand" + (p === s.cur ? " active" : "") + (myTurn && tgt === p ? " target" : "") + (myTurn ? " pickable" : "")}
+              <div key={p} className={cx("ohand", p === s.cur && "active", myTurn && tgt === p && "target", myTurn && "pickable")}
                 onClick={myTurn ? () => setTarget(p) : undefined}>
                 <div className="oname">{room.players[p].name}{room.players[p].connected ? "" : " – offline"}{p === s.cur ? " · ist dran" : ""}</div>
                 <OtherHand cards={s.hands[p]} memory={s.memory && playing} pick={playing ? s.picks?.[p] : null} know={!tv} />
@@ -366,9 +363,7 @@ export default function OnlineSternbilder({ room, me, socket, onLeave }) {
           <div className="piles small">
             {COLORS.map((c, i) => <div key={c} className={"pile " + COL[i]}><b>{s.piles[i]}</b><small>{c}</small></div>)}
           </div>
-          {me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>}
+          <AfterGame me={me} socket={socket} />
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

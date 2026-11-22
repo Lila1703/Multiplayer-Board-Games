@@ -1,7 +1,7 @@
 // Spiellogik für das Eroberungsspiel – rein und ohne Browser, damit sie später auch der Server benutzen kann.
 // Gebiete werden über ihre Nummer (Index in TERRITORIES) angesprochen. Besitzer: Spielernummer, NEUTRAL = neutrale Armeen (nur zu zweit).
 import { TERRITORIES, REGIONS } from "./eroberungMap.js";
-import { shuffle } from "./schwimmen.js";
+import { shuffle, rollDie } from "./random.js";
 
 export { TERRITORIES, REGIONS };
 export const NEUTRAL = -1;
@@ -11,7 +11,6 @@ export const JOKER = 3;
 const N = TERRITORIES.length;
 const IDX = Object.fromEntries(TERRITORIES.map((t, i) => [t.id, i]));
 export const ADJ = TERRITORIES.map((t) => t.adj.map((id) => IDX[id]));
-export const REGION_OF = TERRITORIES.map((t) => t.region);
 export const REGION_MEMBERS = Object.fromEntries(Object.keys(REGIONS).map((r) => [r, TERRITORIES.map((t, i) => (t.region === r ? i : -1)).filter((i) => i >= 0)]));
 // Startarmeen je Spielerzahl (die Karte hat mehr Gebiete als üblich, daher etwas mehr als gewohnt)
 export const START_ARMIES = { 2: 45, 3: 40, 4: 35, 5: 30, 6: 25 };
@@ -40,12 +39,13 @@ export function reinforcements(s, p) {
 }
 // Wert des nächsten Karten-Sets: 4, 6, 8, 10, 12, 15, danach je 5 mehr
 export const setValue = (k) => (k < 5 ? 4 + 2 * k : 15 + 5 * (k - 5));
-const sym = (c) => (c >= N ? JOKER : c % 3); // Karten 0..N-1 zeigen das Gebiet c, N und N+1 sind Joker
-export const cardSymbol = sym;
+// Karten 0..N-1 zeigen das Gebiet c, N und N+1 sind Joker
+export const cardSymbol = (c) => (c >= N ? JOKER : c % 3);
 export const cardTerritory = (c) => (c < N ? c : null);
+// Drei gleiche oder drei verschiedene Symbole; ein Joker passt immer
 export function isSet(cards) {
   if (cards.length !== 3) return false;
-  const s = cards.map(sym), jokers = s.filter((x) => x === JOKER).length, rest = [...new Set(s.filter((x) => x !== JOKER))];
+  const s = cards.map(cardSymbol), jokers = s.filter((x) => x === JOKER).length, rest = [...new Set(s.filter((x) => x !== JOKER))];
   return jokers >= 1 || rest.length === 1 || rest.length === 3;
 }
 // Bestes Set in einer Hand: möglichst ohne Joker und mit einem eigenen Gebiet auf einer Karte (+2)
@@ -149,7 +149,7 @@ export function reachable(s, from) {
   return seen;
 }
 
-const rollDice = (k) => Array.from({ length: k }, () => 1 + Math.floor(Math.random() * 6)).sort((a, b) => b - a);
+const rollDice = (k) => Array.from({ length: k }, rollDie).sort((a, b) => b - a); // höchster Würfel zuerst
 
 export function act(st, pi, a) {
   const s = structuredClone(st);
@@ -256,8 +256,11 @@ export function act(st, pi, a) {
       do {
         dice = Math.max(1, Math.min(3, a.dice || 3, s.armies[from] - 1));
         const ra = rollDice(dice), rd = rollDice(Math.min(2, s.armies[to]));
+        // Die höchsten Würfel paarweise vergleichen, bei Gleichstand gewinnt der Verteidiger
         let la = 0, ld = 0;
-        for (let k = 0; k < Math.min(ra.length, rd.length); k++) (ra[k] > rd[k] ? ld++ : la++);
+        for (let k = 0; k < Math.min(ra.length, rd.length); k++) {
+          if (ra[k] > rd[k]) ld++; else la++;
+        }
         s.armies[from] -= la; s.armies[to] -= ld; lossA += la; lossD += ld;
         s.roll = { att: ra, def: rd, from, to, lossA: la, lossD: ld, defOwner: def };
         s.rollId++;

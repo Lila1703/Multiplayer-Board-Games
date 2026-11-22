@@ -1,7 +1,8 @@
-// Alle Spiele an einer Stelle: Name, Kurztext und Höchstzahl der Spieler.
-// max muss zu MAX_PLAYERS in server/index.js passen. Das Motiv zur id liegt in components/GameArt.jsx.
+// Alle Spiele an einer Stelle: Name, Kurztext und Höchstzahl der Spieler. Das Motiv zur id liegt in components/GameArt.jsx.
+// max und noTv müssen zu GAMES in server/index.js passen.
 // localOnly: gibt es nur an einem Gerät (fehlt in der Online-Auswahl).
-// noTv: nicht im Fernseher-Modus, weil der Fernseher nichts zeigen würde, was nicht ohnehin jeder am Handy sieht (muss zu NO_TV in server/index.js passen).
+// noTv: nicht im Fernseher-Modus, weil der Fernseher nichts zeigen würde, was nicht ohnehin jeder am Handy sieht.
+// tag: kleines Schild auf der Kachel.
 export const GAMES = [
   { id: "ludo", name: "Mensch ärgere dich nicht", desc: "Würfeln, ziehen, rauswerfen.", max: 4, noTv: true },
   { id: "kniffel", name: "Kniffel", desc: "Würfeln, festhalten, punkten.", max: 10 },

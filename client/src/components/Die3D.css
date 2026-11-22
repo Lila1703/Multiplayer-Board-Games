@@ -1,7 +1,8 @@
-/* pointer-events: none – der Würfel ist nur Anzeige. Ohne das fangen die gedrehten Würfelflächen Tipps ab,
+/* 3D-Würfel. --s = Kantenlänge, --k = Perspektive im Verhältnis zur Kante (größer = flacher).
+   Die Perspektive wächst mit der Würfelgröße, damit die flache Ruhefläche (.d3-flat) immer gleich skaliert wird.
+   pointer-events: none – der Würfel ist nur Anzeige. Ohne das fangen die gedrehten Würfelflächen Tipps ab,
    die für Knöpfe daneben gedacht sind (bei einer 2 oder 5 liegt eine Fläche genau in Blickrichtung). */
-/* Perspektive wächst mit der Würfelgröße (400px bei 72px), damit die flache Ruhefläche (.d3-flat) immer gleich skaliert wird */
-.d3 { --s: 72px; width: var(--s); height: var(--s); perspective: calc(var(--s) * 50 / 9); pointer-events: none; position: relative; }
+.d3 { --s: 72px; --k: calc(50 / 9); width: var(--s); height: var(--s); perspective: calc(var(--s) * var(--k)); pointer-events: none; position: relative; }
 .d3-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
   transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .d3-face { position: absolute; inset: 0; border-radius: calc(var(--s) * 0.18); padding: calc(var(--s) * 0.14);
@@ -9,9 +10,9 @@
   grid-template: repeat(3, 1fr) / repeat(3, 1fr); backface-visibility: hidden;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
 /* Ruhender Würfel: 3D-Würfel ausblenden, flache Kopie der Vorderseite zeigen (siehe Die3D.jsx).
-   scale = Perspektive / (Perspektive − halbe Kante) = (50/9) / (50/9 − 1/2) – so groß erscheint die 3D-Vorderseite. */
+   scale = Perspektive / (Perspektive − halbe Kante) = k / (k − 1/2) – so groß erscheint die 3D-Vorderseite. */
 .d3-cube.resting .d3-face, .d3-cube.resting .d3-pip { visibility: hidden; }
-.d3-face.d3-flat { transform: scale(calc(100 / 91)); }
+.d3-face.d3-flat { transform: scale(calc(var(--k) / (var(--k) - 0.5))); }
 .d3-pip { border-radius: 50%; background: var(--pip); transform: scale(0.62); visibility: hidden; }
 .d3-pip.on { visibility: visible; }
 .d3-f1 .d3-pip.on { background: var(--danger); }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { SUITS, SUIT_NAMES, suit } from "../shared/schwimmen";
+import { SUITS, SUIT_NAMES, isRed, suit, cardCount } from "../shared/cards";
 import { playable, isJack } from "../shared/maumau";
-import { Card } from "./OnlineSchwimmen"; // dieselben Karten wie bei Schwimmen (samt Schwimmen.css)
+import { cx } from "../cx";
+import { SkatCard as Card, SuitName } from "./PlayingCard";
+import { GameHeader, AfterGame } from "./GameParts";
 import "./MauMau.css";
-
-const cards = (n) => `${n} ${n === 1 ? "Karte" : "Karten"}`;
 
 export default function OnlineMauMau({ room, me, socket, onLeave }) {
   const s = room.state;
@@ -29,24 +29,22 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
     : canPlay ? "Tippe eine passende Karte an – oder zieh eine." : "Du kannst nicht legen: Zieh eine Karte.");
   const drawLabel = s.pending ? `${s.pending} Karten ziehen` : "Karte ziehen";
   const draw = myTurn && !s.drew ? () => act({ type: "draw" }) : undefined;
-  const order = over ? [...s.done, s.loser] : [];
+  const order = over ? [...s.done, s.loser] : []; // Rangliste am Ende
 
   return (
-    <main className={"sw mm" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Mau-Mau · {room.code}</h1>
-        <div className="status" aria-live="polite"><b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"}</div>
-      </header>
+    <main className={cx("sw mm", tv && "tv")}>
+      <GameHeader title={`Mau-Mau · ${room.code}`} onLeave={onLeave}>
+        <b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"}
+      </GameHeader>
 
       <section className="seats">
         {room.players.map((p, i) => {
           const pl = s.done.indexOf(i);
           return (
-            <div key={i} className={"seat" + (i === s.cur && !over ? " active" : "") + (pl >= 0 ? " out" : "")}>
+            <div key={i} className={cx("seat", i === s.cur && !over && "active", pl >= 0 && "out")}>
               <div className="seatname">{p.name}{i === mine ? " (du)" : ""}{p.connected ? "" : " – offline"}</div>
               <div className="tags">
-                {pl >= 0 ? <span className="tag closed">fertig · Platz {pl + 1}</span> : <span className="tag">{cards(s.counts[i])}</span>}
+                {pl >= 0 ? <span className="tag closed">fertig · Platz {pl + 1}</span> : <span className="tag">{cardCount(s.counts[i])}</span>}
                 {pl < 0 && s.counts[i] === 1 && <span className="tag closed">Mau!</span>}
               </div>
             </div>
@@ -57,12 +55,12 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
       <section className="panel felt">
         <h3>Mitte</h3>
         <div className="mm-piles">
-          <button className="scard back" disabled={!draw} onClick={draw} aria-label={`Stapel mit ${cards(s.deck)}${draw ? ": " + drawLabel : ""}`}>
+          <button className="scard back" disabled={!draw} onClick={draw} aria-label={`Stapel mit ${cardCount(s.deck)}${draw ? ": " + drawLabel : ""}`}>
             <span aria-hidden="true">{s.deck}</span>
           </button>
           <Card id={s.top} />
           <div className="mm-info">
-            {s.wish !== null && <div>Gewünscht: <span className={"mm-suit" + (s.wish >= 2 ? " red" : "")}>{SUITS[s.wish]} {SUIT_NAMES[s.wish]}</span></div>}
+            {s.wish !== null && <div>Gewünscht: <SuitName suitIndex={s.wish} /></div>}
             {s.pending > 0 && <div>Offene 7: <b>{s.pending} Karten ziehen</b></div>}
           </div>
         </div>
@@ -78,7 +76,7 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
             {hand.map((id) => {
               const ok = myTurn && playable(s, id);
               return (
-                <Card key={id} id={id} className={"fan" + (ok ? " can" : myTurn ? " cant" : "") + (id === s.drawn ? " new" : "")}
+                <Card key={id} id={id} className={cx("fan", ok ? "can" : myTurn && "cant", id === s.drawn && "new")}
                   onClick={ok ? () => (isJack(id) ? setWishFor(id) : act({ type: "play", card: id })) : undefined}>
                   <span className="fsuit" aria-hidden="true">{SUITS[suit(id)]}</span>
                 </Card>
@@ -112,8 +110,8 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
               const n = hand.filter((id) => id !== wishFor && suit(id) === c).length;
               return (
                 <button key={c} className="wide" onClick={() => { act({ type: "play", card: wishFor, wish: c }); setWishFor(null); }}
-                  aria-label={`${SUIT_NAMES[c]}, davon hast du ${cards(n)}`}>
-                  <span className={"mm-suit" + (c >= 2 ? " red" : "")} aria-hidden="true">{sym}</span> {SUIT_NAMES[c]} <small aria-hidden="true">· {n}</small>
+                  aria-label={`${SUIT_NAMES[c]}, davon hast du ${cardCount(n)}`}>
+                  <span className={cx("mm-suit", isRed(c) && "red")} aria-hidden="true">{sym}</span> {SUIT_NAMES[c]} <small aria-hidden="true">· {n}</small>
                 </button>
               );
             })}
@@ -126,20 +124,18 @@ export default function OnlineMauMau({ room, me, socket, onLeave }) {
       {over && (
         <div className="overlay"><div className="card mm-result">
           <h2>🏆 {s.names[s.done[0]]} gewinnt!</h2>
-          <p><b>{s.names[s.loser]}</b> bleibt auf {cards(s.counts[s.loser])} sitzen und verliert.</p>
+          <p><b>{s.names[s.loser]}</b> bleibt auf {cardCount(s.counts[s.loser])} sitzen und verliert.</p>
           <div className="results">
             {order.map((i, k) => (
-              <div key={i} className={"res" + (i === s.loser ? " lost" : "")}>
+              <div key={i} className={cx("res", i === s.loser && "lost")}>
                 <div className="res-head">
                   <b>{k + 1}. {s.names[i]}{i === mine ? " (du)" : ""}</b>
-                  <span>{i === s.loser ? `${cards(s.counts[i])} übrig` : "fertig"}</span>
+                  <span>{i === s.loser ? `${cardCount(s.counts[i])} übrig` : "fertig"}</span>
                 </div>
               </div>
             ))}
           </div>
-          {me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>}
+          <AfterGame me={me} socket={socket} />
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

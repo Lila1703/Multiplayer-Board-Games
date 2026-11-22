@@ -1,17 +1,12 @@
 // Spiellogik für Schwimmen (31) – wird vom Server benutzt (Mischen, Prüfen) und vom Browser (Anzeige).
-// Skatblatt mit 32 Karten: id 0..31, Farbe = floor(id / 8) (Kreuz, Pik, Herz, Karo), Wert = id % 8 (7, 8, 9, 10, B, D, K, A).
-export const SUITS = ["♣", "♠", "♥", "♦"];
-export const SUIT_NAMES = ["Kreuz", "Pik", "Herz", "Karo"];
-export const RANKS = ["7", "8", "9", "10", "B", "D", "K", "A"];
+// Gespielt wird mit dem Skatblatt aus cards.js.
+import { suit, rank, cardName } from "./cards.js";
+import { shuffle } from "./random.js";
+
 export const LIVES = 3; // danach schwimmt man (lives = 0), beim nächsten Verlust ist man raus (lives = -1)
 
-export const suit = (id) => Math.floor(id / 8);
-export const rank = (id) => id % 8;
+// Punktwert einer Karte: Ass 11, Bildkarten und 10 zählen 10, sonst der Zahlenwert
 const value = (id) => (rank(id) === 7 ? 11 : rank(id) >= 3 ? 10 : rank(id) + 7);
-// Im Text ausgeschrieben („Pik Ass“), auf der Karte selbst steht weiter das Kürzel. Auch für Mau-Mau und Durak.
-const RANK_WORDS = { B: "Bube", D: "Dame", K: "König", A: "Ass" };
-export const rankName = (r) => RANK_WORDS[r] ?? r;
-export const cardName = (id) => `${SUIT_NAMES[suit(id)]} ${rankName(RANKS[rank(id)])}`;
 
 // Punkte einer Hand: höchste Summe einer Farbe; drei gleiche Werte = 30,5; drei Asse ("Feuer") = 33
 export function score(hand) {
@@ -20,12 +15,8 @@ export function score(hand) {
 }
 // Liegen 7, 8 und 9 in der Mitte (Farbe egal), darf man sie gegen drei neue Karten tauschen lassen
 export const canRenew = (middle) => [...middle].map(rank).sort().join() === "0,1,2";
-export const fmt = (p) => String(p).replace(".", ",");
+export const fmt = (p) => String(p).replace(".", ","); // 30,5 statt 30.5
 
-export const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 const alive = (s) => s.lives.map((l, i) => (l >= 0 ? i : -1)).filter((i) => i >= 0);
 const nextAlive = (s, i) => { do i = (i + 1) % s.names.length; while (s.lives[i] < 0); return i; };
 

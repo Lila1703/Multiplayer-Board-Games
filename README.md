@@ -215,9 +215,9 @@ powershell -ExecutionPolicy Bypass -File start.ps1 -Stop  # beenden
 | *Port 3001 ist schon belegt* | `stop.bat` ausführen, oder das Programm beenden, das den Port nutzt |
 | *Der DNS-Server deines Netzwerks kennt die Adresse nicht* | In den Windows-Netzwerkeinstellungen als DNS-Server `1.1.1.1` und `1.0.0.1` eintragen |
 | *Der Tunnel liefert keine Adresse* | Internetverbindung und Firewall prüfen |
-| *Der Server hat sich sofort beendet* | Die Fehlermeldung steht im Fenster. Das komplette Log liegt in `%TEMP%\kniffel-server.log` (und `.err`) |
+| *Der Server hat sich sofort beendet* | Die Fehlermeldung steht im Fenster. Das komplette Log liegt in `%TEMP%\syncard-server.log` (und `.err`) |
 
-Das Log des Tunnels liegt in `%TEMP%\kniffel-tunnel.log`.
+Das Log des Tunnels liegt in `%TEMP%\syncard-tunnel.log`.
 
 ### Nur lokal (ohne Tunnel)
 
@@ -242,29 +242,37 @@ Technik: **JavaScript** durchgehend, im Browser **React 19** mit **Vite**, auf d
 │   ├── public/              Logo und Favicons
 │   └── src/
 │       ├── App.jsx          Hauptmenü: lokal oder online spielen, Auswahl der lokalen Spiele
+│       ├── cx.js            Hilfsfunktion zum Zusammensetzen von CSS-Klassen
 │       ├── games/
 │       │   ├── catalog.js   Liste aller Spiele: Name, Kurztext, Höchstzahl der Spieler, noTv, localOnly
-│       │   ├── kniffel/     Kniffel an einem Gerät
-│       │   ├── ludo/        Mensch ärgere dich nicht an einem Gerät
+│       │   ├── kniffel/     Kniffel an einem Gerät (der Würfel Die wird auch online benutzt)
+│       │   ├── ludo/        Mensch ärgere dich nicht an einem Gerät, Board.jsx = Spielfeld (auch online)
 │       │   └── eroberung/   Eroberungsspiel (wird erst geladen, wenn man es öffnet)
 │       ├── online/
-│       │   ├── Online.jsx   Lobby: Raum erstellen und beitreten, Spielauswahl, Optionen, QR-Code, Fernseher-Modus
+│       │   ├── Online.jsx   Verbindung zum Server, Startseite (Name, Beitreten, Raum erstellen), Verlassen
+│       │   ├── Lobby.jsx    Lobby am Handy und am Fernseher: Spielauswahl, Optionen, QR-Code, Spielerliste
+│       │   ├── GameParts.jsx    Bausteine aller Online-Spiele: Kopfzeile, „Nochmal spielen“, „Nächste Runde“
+│       │   ├── PlayingCard.jsx  Spielkarte mit französischem Blatt (Schwimmen, Mau-Mau, Durak)
 │       │   └── Online<Spiel>.jsx + <Spiel>.css   Online-Ansicht jedes Spiels
 │       ├── shared/          Spiellogik ohne React, die Server und Browser gemeinsam nutzen
-│       └── components/      GameTile und GameArt (Kacheln und Motive der Spiele),
-│                            Die3D (3D-Würfel), PlayerSetup (Namen für lokale Spiele)
+│       │   ├── <spiel>.js   Regeln eines Spiels
+│       │   ├── cards.js     Französisches Blatt: Farben, Kartennamen, Skatblatt
+│       │   └── random.js    Mischen und Würfeln
+│       └── components/      GameTile und GameArt (Kacheln und Motive der Spiele), Die3D + dice.js
+│                            (3D-Würfel und Würfelanimation), PlayerSetup (Namen für lokale Spiele),
+│                            Choice (Umschalter mit mehreren Knöpfen)
 ├── render.yaml              Konfiguration für Render
 ├── start.bat / start.ps1    Lokal starten inkl. Cloudflare-Tunnel
 └── stop.bat                 Lokalen Server und Tunnel beenden
 ```
 
-Der Server entscheidet über alle Spielzüge (Mischen, Regeln prüfen). Der Browser schickt nur Aktionen, z. B. „Karte ziehen“. Der Server prüft sie mit der Spiellogik und schickt danach jedem Spieler über die `view`-Funktion des Spiels nur das, was er sehen darf. Die Regeln jedes Spiels stehen in `client/src/shared/<spiel>.js`.
+Der Server entscheidet über alle Spielzüge (Mischen, Regeln prüfen). Der Browser schickt nur Aktionen, z. B. „Karte ziehen“. Der Server prüft sie mit der Spiellogik und schickt danach jedem Spieler über die `view`-Funktion des Spiels nur das, was er sehen darf. Die Regeln jedes Spiels stehen in `client/src/shared/<spiel>.js`. Die lokalen Spiele nutzen dieselbe Spiellogik.
 
 **Neues Online-Spiel hinzufügen:**
 1. **Spiellogik** in `client/src/shared/<spiel>.js` anlegen: `create…(names, opts)`, `act(state, spieler, aktion)` (liefert `{ state }` oder `{ error }`) und `view…(state, spieler)`.
-2. **Server** (`server/index.js`): das Spiel in `GAMES`, `MAX_PLAYERS` und `VIEWS` eintragen, im `start`-Event erzeugen und ein eigenes `<kürzel>:act`-Event anlegen. Neue Optionen müssen auch im `start`-Event übernommen werden.
-3. **Katalog** (`games/catalog.js`): Eintrag mit `id`, `name`, `desc` und `max` (muss zu `MAX_PLAYERS` passen).
-4. **Ansicht** `online/Online<Spiel>.jsx` bauen und in `Online.jsx` in die Zuordnung `View` eintragen. Endet das Spiel mit `stage: "over"`, kommt es zusätzlich in die Liste in `running()`.
+2. **Server** (`server/index.js`): das Spiel in die Tabelle `GAMES` eintragen, mit `max`, `create`, `view`, einem eigenen Ereignis `event: "<kürzel>:act"` und `act`. Neue Optionen kommen zusätzlich in `readOptions`.
+3. **Katalog** (`games/catalog.js`): Eintrag mit `id`, `name`, `desc` und `max` (muss zu `GAMES` im Server passen).
+4. **Ansicht** `online/Online<Spiel>.jsx` bauen (Kopfzeile und Endknöpfe gibt es fertig in `GameParts.jsx`) und in `Online.jsx` in `VIEWS` eintragen. Optionen für die Lobby kommen in `GameOptions` in `Lobby.jsx` und in `DEFAULT_OPTIONS` in `Online.jsx`.
 5. **Motiv** für die Kachel in `components/GameArt.jsx` ergänzen.
 
-Für den Fernseher-Modus bekommt die Ansicht `me.tv` (die eigene Hand ausblenden) und die `view`-Funktion den Spielerindex `-1` (keine Hand verraten). Soll das Spiel nicht im Fernseher-Modus laufen, kommt es in `NO_TV` (Server) und bekommt `noTv` in `games/catalog.js`.
+Die Partie gilt als beendet, sobald der Zustand `stage: "over"` hat. Für den Fernseher-Modus bekommt die Ansicht `me.tv` (die eigene Hand ausblenden) und die `view`-Funktion den Spielerindex `-1` (keine Hand verraten). Soll das Spiel nicht im Fernseher-Modus laufen, bekommt es `noTv: true` in `GAMES` (Server) und in `games/catalog.js`.

@@ -1,6 +1,8 @@
 // Spiellogik für Sternbilder – kooperatives Kartenspiel: Man sieht alle Karten außer den eigenen.
 // Gemeinsam baut ihr fünf Sternbilder (je eine Farbe) von 1 bis 5 auf. Wird vom Server (Prüfen, Mischen) und vom Browser (Anzeige) benutzt.
 // 50 Karten: id 0..49, Farbe = floor(id / 10), pro Farbe: 3× 1, 2× 2, 2× 3, 2× 4, 1× 5.
+import { shuffle } from "./random.js";
+
 export const COLORS = ["Rot", "Blau", "Grün", "Gelb", "Weiß"];
 const NUMS = [1, 1, 1, 2, 2, 3, 3, 4, 4, 5];
 export const color = (id) => Math.floor(id / 10);
@@ -11,10 +13,6 @@ export const MAX_HINTS = 8, MAX_CLOUDS = 3;
 export const handSize = (n) => (n <= 3 ? 5 : 4);
 export const score = (s) => s.piles.reduce((a, b) => a + b, 0);
 
-const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 // Eine Handkarte:
 //   u    = fortlaufende Zieh-Nummer. Verrät nichts über die Karte und bleibt beim Umsortieren gleich (fester Name der Karte).
 //   c, n, notC, notN = was der Besitzer aus Hinweisen über sie weiß.

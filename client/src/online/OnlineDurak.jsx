@@ -1,29 +1,26 @@
 import { useEffect, useState } from "react";
-import { SUITS, SUIT_NAMES } from "../shared/schwimmen";
+import { SUITS, cardCount } from "../shared/cards";
 import { RANKS, MAX_ATTACK, suit, rank, cardName, beats, attackers, openCards, canThrow, canShift, shiftTo } from "../shared/durak";
+import { cx } from "../cx";
+import { PlayingCard, SuitName } from "./PlayingCard";
+import { GameHeader, AfterGame } from "./GameParts";
 import "./Schwimmen.css"; // Flächen, Sitze, Knöpfe und Karten (.sw, .seat, .scard)
 import "./MauMau.css"; // verdeckter Stapel und Fächer der eigenen Hand (.scard.back, .mm-hand, .fan)
 import "./Durak.css";
 
-const cards = (n) => `${n} ${n === 1 ? "Karte" : "Karten"}`;
-
 // Karte des 36er-Blatts, sieht aus wie die Karten bei Schwimmen. Trumpfkarten sind leicht golden getönt.
-function DCard({ id, trump, sel, className = "", onClick, children }) {
+function DCard({ id, trump, className, ...rest }) {
   const isTrump = suit(id) === trump;
   return (
-    <button className={"scard" + (suit(id) >= 2 ? " red" : "") + (isTrump ? " dk-trump" : "") + (sel ? " sel" : "") + (className && " " + className)}
-      disabled={!onClick} onClick={onClick} aria-label={cardName(id) + (isTrump ? " (Trumpf)" : "")} aria-pressed={onClick ? !!sel : undefined}>
-      {["tl", "tr", "bl", "br"].map((c) => <span key={c} className={"corner " + c} aria-hidden="true">{RANKS[rank(id)]}</span>)}
-      <span className="suit" aria-hidden="true">{SUITS[suit(id)]}</span>
-      {children}
-    </button>
+    <PlayingCard suitIndex={suit(id)} rankText={RANKS[rank(id)]} label={cardName(id) + (isTrump ? " (Trumpf)" : "")}
+      className={cx(isTrump && "dk-trump", className)} {...rest} />
   );
 }
 
 // Angriffskarten, die geschlagenen mit der Abwehrkarte halb darüber
 function Table({ table, trump, target, onPick, last }) {
   return (
-    <div className={"dk-table" + (last ? " last" : "")}>
+    <div className={cx("dk-table", last && "last")}>
       {table.map((p) => (
         <div key={p.a} className="dk-pair">
           <DCard id={p.a} trump={trump} sel={p.a === target} onClick={onPick && p.d === null ? () => onPick(p.a) : undefined}>
@@ -93,25 +90,21 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
     : `${A} greift ${D} an …`);
 
   return (
-    <main className={"sw dk" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Durak · {room.code}</h1>
-        <div className="status" aria-live="polite">
-          {over ? "Partie vorbei" : <><b>{A}</b> greift <b>{D}</b> an{s.taking ? ` · ${D} nimmt auf` : ""}</>}
-        </div>
-      </header>
+    <main className={cx("sw dk", tv && "tv")}>
+      <GameHeader title={`Durak · ${room.code}`} onLeave={onLeave}>
+        {over ? "Partie vorbei" : <><b>{A}</b> greift <b>{D}</b> an{s.taking ? ` · ${D} nimmt auf` : ""}</>}
+      </GameHeader>
 
       <section className="seats">
         {room.players.map((p, i) => {
           const pl = s.done.indexOf(i);
           return (
-            <div key={i} className={"seat" + (awaited.includes(i) ? " active" : "") + (pl >= 0 ? " out" : "") + (i === mine ? " me" : "")}>
+            <div key={i} className={cx("seat", awaited.includes(i) && "active", pl >= 0 && "out", i === mine && "me")}>
               <div className="seatname">{p.name}{i === mine && <span className="lg-only"> (du)</span>}{p.connected ? "" : " – offline"}</div>
               {/* Am Handy steht alles in einer Zeile: Die Wörter fallen weg (lg-only), es bleiben Kartenzahl und Symbol */}
               <div className="tags">
                 {pl >= 0 ? <span className="tag closed">fertig<span className="lg-only"> · Platz {pl + 1}</span></span>
-                  : <span className="tag dk-count" title={cards(s.counts[i])}>{s.counts[i]}<span className="lg-only"> {s.counts[i] === 1 ? "Karte" : "Karten"}</span></span>}
+                  : <span className="tag dk-count" title={cardCount(s.counts[i])}>{s.counts[i]}<span className="lg-only"> {s.counts[i] === 1 ? "Karte" : "Karten"}</span></span>}
                 {!over && i === s.def && <span className="tag closed" title="wird angegriffen">🛡️<span className="lg-only"> {s.taking ? "nimmt auf" : "verteidigt"}</span></span>}
                 {!over && pl < 0 && atts.includes(i) && <span className="tag" title="greift an">⚔️<span className="lg-only"> {i === s.att ? "greift an" : "greift mit an"}</span></span>}
               </div>
@@ -124,11 +117,11 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
         <h3>Tisch</h3>
         <div className="dk-top">
           {s.deck > 1 && (
-            <button className="scard small back" disabled aria-label={`Stapel mit ${cards(s.deck)}`}><span aria-hidden="true">{s.deck}</span></button>
+            <button className="scard small back" disabled aria-label={`Stapel mit ${cardCount(s.deck)}`}><span aria-hidden="true">{s.deck}</span></button>
           )}
           {s.deck > 0 && <DCard id={s.trumpCard} trump={s.trump} className="small" />}
           <div className="dk-info">
-            <span>Trumpf: <span className={"mm-suit" + (s.trump >= 2 ? " red" : "")}>{SUITS[s.trump]} {SUIT_NAMES[s.trump]}</span></span>
+            <span>Trumpf: <SuitName suitIndex={s.trump} /></span>
             <span>Stapel: <b>{s.deck}</b>{s.deck > 0 && <span className="lg-only"> – die Trumpfkarte {cardName(s.trumpCard)} wird als Letzte gezogen</span>}</span>
             {s.discard > 0 && <span>Weggelegt: <b>{s.discard}</b></span>}
           </div>
@@ -151,7 +144,7 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
           // Fächer wie bei Mau-Mau: Die Karten überlappen, sobald sie nicht mehr nebeneinander passen
           <div className="mm-hand" style={{ "--n": Math.max(hand.length - 1, 1) }}>
             {hand.map((id) => (
-              <DCard key={id} id={id} trump={s.trump} className={"fan" + (ok(id) ? " can" : myMove ? " cant" : "")} onClick={ok(id) ? () => tap(id) : undefined}>
+              <DCard key={id} id={id} trump={s.trump} className={cx("fan", ok(id) ? "can" : myMove && "cant")} onClick={ok(id) ? () => tap(id) : undefined}>
                 <span className="fsuit" aria-hidden="true">{SUITS[suit(id)]}</span>
                 {shifts(id) && <span className="dk-shift" title="Damit kannst du weiterschieben" aria-hidden="true">→</span>}
               </DCard>
@@ -192,10 +185,10 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
         <div className="overlay"><div className="card mm-result">
           <h2>{s.loser === null ? "Unentschieden!" : `🃏 ${s.names[s.loser]} ist der Durak!`}</h2>
           <p>{s.loser === null ? "Die letzten beiden sind gleichzeitig fertig geworden – niemand ist der Durak."
-            : <><b>{s.names[s.loser]}</b> bleibt auf {cards(s.counts[s.loser])} sitzen.</>}</p>
+            : <><b>{s.names[s.loser]}</b> bleibt auf {cardCount(s.counts[s.loser])} sitzen.</>}</p>
           <div className="results">
             {[...s.done, ...(s.loser === null ? [] : [s.loser])].map((i, k) => (
-              <div key={i} className={"res" + (i === s.loser ? " lost" : "")}>
+              <div key={i} className={cx("res", i === s.loser && "lost")}>
                 <div className="res-head">
                   <b>{k + 1}. {s.names[i]}{i === mine ? " (du)" : ""}</b>
                   <span>{i === s.loser ? "Durak" : "fertig"}</span>
@@ -203,9 +196,7 @@ export default function OnlineDurak({ room, me, socket, onLeave }) {
               </div>
             ))}
           </div>
-          {me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>}
+          <AfterGame me={me} socket={socket} />
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

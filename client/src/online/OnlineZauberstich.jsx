@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { COLORS, isCrown, isBlank, isNum, color, num, cardName, canPlay, leadColor, forbiddenBid } from "../shared/zauberstich";
+import { cx } from "../cx";
+import { GameHeader, AfterGame, NextRound } from "./GameParts";
 import "./Zauberstich.css";
 
-const COL = ["red", "blue", "green", "yellow"];
+const COL = ["red", "blue", "green", "yellow"]; // CSS-Klassen der Farben
 const SHAPE = ["●", "▲", "■", "◆"]; // zusätzlich zur Farbe, damit man die Farben auch ohne Farbsehen unterscheiden kann
-const sortKey = (id) => (isCrown(id) ? 1000 : isBlank(id) ? -1 : color(id) * 20 + num(id));
+const sortKey = (id) => (isCrown(id) ? 1000 : isBlank(id) ? -1 : color(id) * 20 + num(id)); // Nieten links, Zauberhüte rechts
 
 // Zaubererhut als eigene kleine Grafik (spitzer Hut mit Krempe, Band und Sternen)
-export function Hat({ size = "1em" }) {
+function Hat({ size = "1em" }) {
   return (
     <svg className="hat" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
       <path d="M7 32 Q14 20 17.5 7 Q19 2.5 24 3.5 Q20.5 6.5 21.5 12 L33 32 Z" fill="#24124a" stroke="#ffd76a" strokeWidth="1" strokeLinejoin="round" />
@@ -22,10 +24,10 @@ export function Hat({ size = "1em" }) {
 
 // tint: Zauberhut als Trumpfkarte in der gewählten Trumpffarbe anzeigen
 function Card({ id, small, dim, win, tint, onClick }) {
-  const cls = "wcard" + (isCrown(id) ? " hat-card" + (tint != null ? " tint " + COL[tint] : "") : isBlank(id) ? " blank" : " " + COL[color(id)])
-    + (small ? " small" : "") + (dim ? " dim" : "") + (win ? " win" : "");
+  const look = isCrown(id) ? cx("hat-card", tint != null && "tint " + COL[tint]) : isBlank(id) ? "blank" : COL[color(id)];
+  const label = cardName(id) + (tint != null ? ` – Trumpf ${COLORS[tint]}` : "");
   return (
-    <button className={cls} disabled={!onClick} onClick={onClick} aria-label={cardName(id) + (tint != null ? ` – Trumpf ${COLORS[tint]}` : "")} title={cardName(id) + (tint != null ? ` – Trumpf ${COLORS[tint]}` : "")}>
+    <button className={cx("wcard", look, small && "small", dim && "dim", win && "win")} disabled={!onClick} onClick={onClick} aria-label={label} title={label}>
       {isNum(id) ? <><span className="shape tl" aria-hidden="true">{SHAPE[color(id)]}</span><span className="n">{num(id)}</span><span className="shape br" aria-hidden="true">{SHAPE[color(id)]}</span></>
         : isCrown(id) ? <span className="n"><Hat size="78%" /></span> : <span className="n">N</span>}
     </button>
@@ -61,12 +63,10 @@ export default function OnlineZauberstich({ room, me, socket, onLeave }) {
   }
 
   return (
-    <main className={"sr" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Zauberstich · {room.code}</h1>
-        <div className="status" aria-live="polite">Runde <b>{s.round}</b> von {s.rounds} ·{s.noEven && <span className="lg-only"> Ansagen gehen nicht auf ·</span>} Trumpf: <TrumpBadge s={s} /></div>
-      </header>
+    <main className={cx("sr", tv && "tv")}>
+      <GameHeader title={`Zauberstich · ${room.code}`} onLeave={onLeave}>
+        Runde <b>{s.round}</b> von {s.rounds} ·{s.noEven && <span className="lg-only"> Ansagen gehen nicht auf ·</span>} Trumpf: <TrumpBadge s={s} />
+      </GameHeader>
 
       <div className="sr-layout"><div className="sr-main">
         <section className="sheet"><div className="scroll"><table>
@@ -173,11 +173,8 @@ export default function OnlineZauberstich({ room, me, socket, onLeave }) {
               </div>
             ))}
           </div>
-          {s.stage === "between" && (tv ? <p>Die nächste Runde startet ihr am Handy.</p>
-            : <div className="opts"><button className="wide on" onClick={() => act({ type: "next" })}>Runde {s.round + 1} starten</button></div>)}
-          {s.stage === "over" && (me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>)}
+          {s.stage === "between" && <NextRound tv={tv} label={`Runde ${s.round + 1} starten`} onNext={() => act({ type: "next" })} />}
+          {s.stage === "over" && <AfterGame me={me} socket={socket} />}
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

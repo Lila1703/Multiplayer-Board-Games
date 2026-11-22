@@ -9,7 +9,7 @@ import {
 import "./Eroberung.css";
 
 // Spielerfarben in der Reihenfolge von COLORS, dazu Grau für die neutralen Armeen
-export const PLAYER_COLORS = ["#d1493a", "#3f7fd0", "#3da35d", "#e2b73a", "#9b5fd0", "#e07b2c"];
+const PLAYER_COLORS =["#d1493a", "#3f7fd0", "#3da35d", "#e2b73a", "#9b5fd0", "#e07b2c"];
 const NEUTRAL_COLOR = "#8a8f98";
 const colorOf = (o) => (o === NEUTRAL ? NEUTRAL_COLOR : PLAYER_COLORS[o]);
 const T = TERRITORIES;
@@ -109,7 +109,7 @@ function Game({ g, setG, onBack, onNew, onSetup }) {
   return (
     <main className="er">
       <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onBack}>← Spielauswahl</button>
+        <button className="ghost" onClick={onBack}>← Spielauswahl</button>
         <h1>Eroberungsspiel</h1>
         <div className="status" aria-live="polite">
           <span className="er-dot" style={{ background: colorOf(p) }} /><b>{name}</b> ist dran

@@ -215,7 +215,7 @@ main:has(.board) {
     height: auto;
   }
 
-  .tray .d3 {
+  .dicebox .d3 {
     --s: 52px;
   }
 
