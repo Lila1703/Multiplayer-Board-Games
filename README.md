@@ -25,6 +25,7 @@ Karten- und Würfelspiele für Freunde, im Browser und am Handy. Einer erstellt 
 | Schwimmen (31) | Kartenspiel | 2–8 | ✅ | – |
 | Zauberstich | Stichspiel mit Ansagen | 2–6 | ✅ | – |
 | Sternbilder | Kooperatives Kartenspiel | 2–5 | ✅ | – |
+| Glückssträhne | Kartenspiel mit Risiko | 2–8 | ✅ | – |
 | Eroberungsspiel | Strategiespiel | 2–6 | – | ✅ |
 
 ### Mensch ärgere dich nicht
@@ -78,6 +79,15 @@ In deinem Zug machst du genau eine dieser drei Sachen:
 
 Wer ein Sternbild mit der 5 vollendet, bekommt einen Hinweis zurück. Ist der Stapel leer, kommt jeder noch einmal dran. Am Ende zählen die angelegten Karten, maximal 25 Punkte.
 **Option Gedächtnis-Modus:** Hinweise verschwinden wieder, sobald du das nächste Mal dran warst. Du musst sie dir also merken.
+
+### Glückssträhne
+Im Stapel liegen die Zahlen 0 bis 12, von jeder Zahl so viele Karten, wie sie wert ist (die 12 also zwölfmal). Reihum ziehst du eine Karte oder hörst auf und sicherst deine Punkte. Ziehst du eine Zahl, die schon vor dir liegt, bist du raus und bekommst in dieser Runde 0 Punkte. Wer 7 verschiedene Zahlen vor sich hat, beendet die Runde sofort für alle und bekommt 15 Bonuspunkte.
+- **Pluskarten** (+2 bis +10) zählen obendrauf, **×2** verdoppelt die Summe deiner Zahlen.
+- **Einfrieren:** Ein Spieler deiner Wahl (auch du selbst) muss aufhören und behält seine Punkte.
+- **Drei ziehen:** Ein Spieler deiner Wahl muss drei Karten nacheinander ziehen.
+- **Schutzschild:** Rettet dich einmal vor einer doppelten Zahl. Hast du schon eins, musst du das zweite abgeben.
+
+Wer am Ende einer Runde 200 Punkte oder mehr hat, gewinnt. Bei Gleichstand an der Spitze wird weitergespielt. Beim Ziehen zeigt das Spiel an, wie wahrscheinlich eine doppelte Zahl ist.
 
 ### Eroberungsspiel
 Ein Strategiespiel auf einer Weltkarte mit 49 Gebieten in 8 Regionen, gespielt abwechselnd an einem Gerät. Die Gebiete werden zufällig verteilt, auf jedem steht anfangs eine Armee. Die übrigen Startarmeen setzt ihr reihum, jeweils drei.

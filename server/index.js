@@ -13,10 +13,11 @@ import { createSternbilder, act as sbAct, viewSternbilder } from "../client/src/
 import { createSudoku, act as suAct, viewSudoku } from "../client/src/shared/sudoku.js";
 import { createMauMau, act as mmAct, viewMauMau } from "../client/src/shared/maumau.js";
 import { createDurak, act as dkAct, viewDurak } from "../client/src/shared/durak.js";
+import { createGlueck, act as glAct, viewGlueck } from "../client/src/shared/glueck.js";
 
-const VIEWS = { phase10: viewP10, schwimmen: viewSchwimmen, zauberstich: viewZauberstich, sternbilder: viewSternbilder, sudoku: viewSudoku, maumau: viewMauMau, durak: viewDurak };
-const GAMES = ["ludo", "kniffel", "phase10", "schwimmen", "zauberstich", "sternbilder", "sudoku", "maumau", "durak"];
-const MAX_PLAYERS = { ludo: 4, kniffel: 10, phase10: 6, schwimmen: 8, zauberstich: 6, sternbilder: 5, sudoku: 8, maumau: 5, durak: 6 };
+const VIEWS = { phase10: viewP10, schwimmen: viewSchwimmen, zauberstich: viewZauberstich, sternbilder: viewSternbilder, sudoku: viewSudoku, maumau: viewMauMau, durak: viewDurak, glueck: viewGlueck };
+const GAMES = ["ludo", "kniffel", "phase10", "schwimmen", "zauberstich", "sternbilder", "sudoku", "maumau", "durak", "glueck"];
+const MAX_PLAYERS = { ludo: 4, kniffel: 10, phase10: 6, schwimmen: 8, zauberstich: 6, sternbilder: 5, sudoku: 8, maumau: 5, durak: 6, glueck: 8 };
 // Fernseher-Modus: Diese Spiele zeigen auf dem Fernseher nichts, was nicht ohnehin jeder am Handy sieht (muss zu noTv in catalog.js passen)
 const NO_TV = ["ludo", "sudoku"];
 // Host: der erste Spieler, der noch da ist – im Fernseher-Modus zusätzlich der Fernseher selbst.
@@ -121,7 +122,8 @@ io.on("connection", (socket) => {
       : room.game === "sternbilder" ? createSternbilder(names, room.opts)
       : room.game === "sudoku" ? createSudoku(names, room.opts, Date.now())
       : room.game === "maumau" ? createMauMau(names)
-      : room.game === "durak" ? createDurak(names) : createGame(names);
+      : room.game === "durak" ? createDurak(names)
+      : room.game === "glueck" ? createGlueck(names) : createGame(names);
     push(room);
   });
   // Alle zurück in die Lobby desselben Raums, dort wählt der Host das nächste Spiel.
@@ -242,6 +244,13 @@ io.on("connection", (socket) => {
     const r = room;
     if (r?.game !== "durak" || !r.state || !a) return ack?.({ error: "Kein Durak-Spiel." });
     const res = dkAct(r.state, r.players.indexOf(me), a);
+    if (res.error) return ack?.({ error: res.error });
+    r.state = res.state; push(r); ack?.({});
+  });
+  socket.on("gl:act", (a, ack) => {
+    const r = room;
+    if (r?.game !== "glueck" || !r.state || !a) return ack?.({ error: "Kein Glückssträhne-Spiel." });
+    const res = glAct(r.state, r.players.indexOf(me), a);
     if (res.error) return ack?.({ error: res.error });
     r.state = res.state; push(r); ack?.({});
   });

@@ -246,6 +246,34 @@ const ART = {
       </>
     ),
   },
+  // Glückssträhne: eine Reihe verschiedener Zahlenkarten, die letzte wird gerade aufgedeckt – darüber ein vierblättriges Kleeblatt
+  glueck: {
+    bg: "linear-gradient(140deg, #e0662b, #6a210c)",
+    el: (
+      <>
+        {[["3", "#d35400", -16, 34], ["8", "#2e5fa8", -6, 60], ["11", "#8e3a99", 4, 86]].map(([n, c, a, x]) => (
+          <g key={n} transform={`translate(${x} 58) rotate(${a})`}>
+            <rect x="-15" y="-21" width="30" height="42" rx="4" fill="rgba(0,0,0,.3)" transform="translate(0 2)" />
+            <rect x="-15" y="-21" width="30" height="42" rx="4" fill="#fbf4e6" />
+            <rect x="-12" y="-18" width="24" height="36" rx="2.5" fill="none" stroke={c} strokeWidth="1.4" />
+            <text y="7" fontSize={n.length > 1 ? 17 : 20} fontWeight="800" textAnchor="middle" fill={c} letterSpacing={n.length > 1 ? -1 : 0}>{n}</text>
+          </g>
+        ))}
+        {/* halb umgedrehte Karte: schmal gestaucht, Rückseite */}
+        <g transform="translate(118 56) rotate(10)">
+          <rect x="-8" y="-21" width="16" height="42" rx="3" fill="#2a1408" stroke={GOLD} strokeWidth="1.6" />
+          <path d="M0 -10 L4 0 L0 10 L-4 0 Z" fill={GOLD} />
+        </g>
+        <g transform="translate(136 30) rotate(20) scale(1.25)">
+          <path d="M0 0 Q4 10 1 17" stroke="#2f8a47" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          {[0, 90, 180, 270].map((r) => <path key={r} d={HEART} transform={`rotate(${r}) translate(0 -6) scale(1.3)`} fill="#4cc26a" />)}
+          <circle r="1.6" fill="#2f8a47" />
+        </g>
+        <Spark x={22} y={22} r={6} c={GOLD} />
+        <Spark x={104} y={16} r={4} />
+      </>
+    ),
+  },
   // Zwei Landmassen, eine rote Fahne greift über einen Angriffspfeil die blaue an, daneben zwei Würfel
   eroberung: {
     bg: "linear-gradient(150deg, #1f4f73, #0e2438)",

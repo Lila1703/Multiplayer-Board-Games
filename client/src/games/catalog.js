@@ -12,6 +12,7 @@ export const GAMES = [
   { id: "sudoku", name: "Sudoku Battle", desc: "Dasselbe Sudoku für alle – wer ist schneller?", max: 8, noTv: true },
   { id: "maumau", name: "Mau-Mau", desc: "Karten loswerden, der Bube wünscht.", max: 5 },
   { id: "durak", name: "Durak", desc: "Angreifen, abwehren – oder aufnehmen.", max: 6 },
+  { id: "glueck", name: "Glückssträhne", desc: "Karten ziehen, keine Zahl doppelt – wer hat zuerst 200?", max: 8 },
   { id: "eroberung", name: "Eroberungsspiel", desc: "Armeen verteilen, Regionen erobern, geheimen Auftrag erfüllen.", max: 6, localOnly: true },
 ];
 export const ONLINE_GAMES = GAMES.filter((g) => !g.localOnly);

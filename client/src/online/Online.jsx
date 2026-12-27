@@ -9,6 +9,7 @@ import OnlineSternbilder from "./OnlineSternbilder";
 import OnlineSudoku from "./OnlineSudoku";
 import OnlineMauMau from "./OnlineMauMau";
 import OnlineDurak from "./OnlineDurak";
+import OnlineGlueck from "./OnlineGlueck";
 import { LEVELS, LEVEL_NAMES } from "../shared/sudoku";
 import GameArt from "../components/GameArt";
 import GameTile from "../components/GameTile";
@@ -26,7 +27,7 @@ const savedName = () => { const n = (localStorage.getItem("name") || "").trim();
 const canShare = typeof navigator.share === "function" && !!window.matchMedia?.("(pointer: coarse)").matches;
 // Läuft gerade eine Partie?
 const running = (r) => !!r?.state && !(r.game === "kniffel" ? r.state.over
-  : ["phase10", "schwimmen", "zauberstich", "sternbilder", "sudoku", "maumau", "durak"].includes(r.game) ? r.state.stage === "over" : r.state.winner !== null);
+  : ["phase10", "schwimmen", "zauberstich", "sternbilder", "sudoku", "maumau", "durak", "glueck"].includes(r.game) ? r.state.stage === "over" : r.state.winner !== null);
 
 // Fernseher-Modus: Die ganze Seite wird so vergrößert, dass sie sich wie ein Fenster von etwa 1200 × 720 verhält –
 // so passt der Tisch auf jeden Fernseher und ist vom Sofa aus lesbar. Kleiner als normal wird nie.
@@ -148,7 +149,7 @@ export default function Online({ onBack }) {
 
   if (room && me && room.state) {
     const View = { kniffel: OnlineKniffel, phase10: OnlinePhase10, schwimmen: OnlineSchwimmen, zauberstich: OnlineZauberstich, sternbilder: OnlineSternbilder,
-      sudoku: OnlineSudoku, maumau: OnlineMauMau, durak: OnlineDurak }[room.game] || OnlineLudo;
+      sudoku: OnlineSudoku, maumau: OnlineMauMau, durak: OnlineDurak, glueck: OnlineGlueck }[room.game] || OnlineLudo;
     return (
       <>
         <View room={room} me={{ ...me, host }} socket={socket} onLeave={askLeave} />
@@ -311,6 +312,9 @@ export default function Online({ onBack }) {
       )}
       {room.game === "durak" && (
         <p>Für 2–6 Spieler mit 36 Karten: Greif deinen Sitznachbarn an. Schlägt er alle Karten, kommen sie weg – sonst nimmt er sie auf. Auch sein anderer Nachbar darf Karten dazulegen, und mit einer Karte gleichen Werts kann der Verteidiger den Angriff weiterschieben. Wer als Letzter Karten hat, ist der Durak.</p>
+      )}
+      {room.game === "glueck" && (
+        <p>Für 2–8 Spieler: Reihum ziehst du eine Karte oder hörst auf. Ziehst du eine Zahl doppelt, ist die Runde für dich vorbei – ohne Punkte. Wer 7 verschiedene Zahlen schafft, beendet die Runde und bekommt 15 Bonuspunkte. Wer zuerst 200 Punkte hat, gewinnt.</p>
       )}
       <div className="opts">
         <button className="wide on" disabled={room.players.length < 2} onClick={() => socket.emit("start", { scoring, noEven, memory, difficulty })}>
