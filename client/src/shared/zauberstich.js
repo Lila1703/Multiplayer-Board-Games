@@ -1,5 +1,7 @@
 // Spiellogik für Zauberstich – Stichspiel mit Ansagen. Wird vom Server benutzt (Mischen, Prüfen) und vom Browser (Anzeige).
 // 60 Karten: id 0..51 Zahlenkarten (4 Farben x 1–13), 52..55 Zauberhüte (gewinnen immer), 56..59 Nieten (verlieren immer).
+import { shuffle } from "./random.js";
+
 export const COLORS = ["Rot", "Blau", "Grün", "Gelb"];
 export const isCrown = (id) => id >= 52 && id < 56;
 export const isBlank = (id) => id >= 56;
@@ -8,10 +10,6 @@ export const color = (id) => Math.floor(id / 13);
 export const num = (id) => (id % 13) + 1;
 export const cardName = (id) => (isCrown(id) ? "Zauberhut" : isBlank(id) ? "Niete" : `${COLORS[color(id)]} ${num(id)}`);
 
-const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 const nextP = (s, i) => (i + 1) % s.names.length;
 
 // Welche Farbe muss bedient werden? null = freie Wahl (noch keine Zahlenkarte, oder ein Zauberhut wurde zuerst gespielt)

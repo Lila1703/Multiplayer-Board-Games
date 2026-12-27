@@ -1,5 +1,7 @@
 // Spiellogik für Phase 10 – wird vom Server benutzt (Mischen, Prüfen) und vom Browser (Anzeige).
 // Karten sind Zahlen 0..107: 0-95 Zahlenkarten (4 Farben x 1-12 x 2), 96-103 Joker, 104-107 Aussetzen.
+import { shuffle } from "./random.js";
+
 export const PHASES = [
   [{ k: "set", n: 3 }, { k: "set", n: 3 }], [{ k: "set", n: 3 }, { k: "run", n: 4 }],
   [{ k: "set", n: 4 }, { k: "run", n: 4 }], [{ k: "run", n: 7 }], [{ k: "run", n: 8 }], [{ k: "run", n: 9 }],
@@ -19,14 +21,11 @@ export const PHASE_NAMES = [
   "Fünfling + Drilling",
 ];
 
+// Karte entschlüsseln: t = Typ ("n" Zahlenkarte, "w" Joker, "s" Aussetzen), c = Farbe 0–3, n = Zahl 1–12
 export const info = (id) =>
   id < 96 ? { t: "n", c: Math.floor(id / 24), n: (id % 12) + 1 } : id < 104 ? { t: "w" } : { t: "s" };
+// Strafpunkte einer Karte auf der Hand
 const points = (id) => { const c = info(id); return c.t === "s" ? 15 : c.t === "w" ? 25 : c.n <= 9 ? 5 : 10; };
-
-const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 
 function deal(s) {
   const deck = shuffle(Array.from({ length: 108 }, (_, i) => i));

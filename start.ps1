@@ -1,14 +1,15 @@
-﻿# Kniffel & Mensch ärgere dich nicht – alles installieren und starten.
+﻿# SynCard – alles installieren, Server und Cloudflare-Tunnel starten.
 # Aufruf über start.bat (Doppelklick) oder: powershell -ExecutionPolicy Bypass -File start.ps1
+# Mit -Stop (stop.bat) werden Server und Tunnel beendet.
 param([switch]$Stop)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 $port = 3001
-$pidFile = Join-Path $root ".run-pids"
-$srvLog = Join-Path $env:TEMP "kniffel-server.log"
-$cfLog = Join-Path $env:TEMP "kniffel-tunnel.log"
+$pidFile = Join-Path $root ".run-pids"           # Prozess-IDs von Server und Tunnel, für stop.bat
+$srvLog = Join-Path $env:TEMP "syncard-server.log"
+$cfLog = Join-Path $env:TEMP "syncard-tunnel.log"
 
 function Step($text) { Write-Host ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $text) -ForegroundColor Cyan }
 

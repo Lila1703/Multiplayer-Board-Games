@@ -1,18 +1,22 @@
 import { useState, useEffect } from "react";
 import { PHASES, PHASE_NAMES, info, canHit, doneCards, runStarts, runOrder } from "../shared/phase10";
+import { cx } from "../cx";
+import { GameHeader, AfterGame, NextRound } from "./GameParts";
 import "./Phase10.css";
 
-const COL = ["red", "blue", "green", "yellow"];
+const COL = ["red", "blue", "green", "yellow"]; // CSS-Klassen der Farben
 const COL_DE = ["Rot", "Blau", "Grün", "Gelb"];
 const label = (id) => { const c = info(id); return c.t === "w" ? "Joker" : c.t === "s" ? "Aussetzen" : `${COL_DE[c.c]} ${c.n}`; };
-const sortKey = (id) => { const c = info(id); return c.t === "n" ? c.n * 10 + c.c : c.t === "w" ? 200 : 300; };
+const sortKey = (id) => { const c = info(id); return c.t === "n" ? c.n * 10 + c.c : c.t === "w" ? 200 : 300; }; // nach Zahl, Joker und Aussetzen rechts
 const meldLabel = (m) => m.kind === "set" ? `Gleiche Zahl ${m.num}` : m.kind === "run" ? `Folge ${m.lo}–${m.hi}` : `Farbe ${COL_DE[m.color]}`;
 
 const TIPS = { w: "Joker: ersetzt jede beliebige Karte.", s: "Aussetzen: ein Mitspieler muss einmal aussetzen." };
 
+// back = verdeckter Stapel, as = Zahl, die ein Joker in einer Folge vertritt, done = gehört zu einer fertigen Gruppe der eigenen Phase
 function Card({ id, sel, small, back, as, done, onClick }) {
   const c = back ? null : info(id);
-  const cls = "pcard" + (back ? " back" : c.t === "n" ? " " + COL[c.c] : c.t === "w" ? " wild" : " skip") + (sel ? " sel" : "") + (done ? " done" : "") + (small ? " small" : "");
+  const look = back ? "back" : c.t === "n" ? COL[c.c] : c.t === "w" ? "wild" : "skip";
+  const cls = cx("pcard", look, sel && "sel", done && "done", small && "small");
   return (
     <button className={cls} disabled={!onClick} onClick={onClick} aria-label={back ? "Stapel" : label(id)} title={back ? undefined : done ? "Gehört zu einer fertigen Gruppe deiner Phase." : c.t === "w" && as ? `Joker als ${as}` : TIPS[c.t]}>
       {back ? "" : c.t === "n" ? c.n : c.t === "w" ? (as ? <>W<span className="as">{as}</span></> : "W") : "⊘"}
@@ -78,12 +82,10 @@ export default function OnlinePhase10({ room, me, socket, onLeave }) {
     : running ? `${who.name} ist dran …` : "");
 
   return (
-    <main className={"p10" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Phase 10 · {room.code}</h1>
-        <div className="status" aria-live="polite"><b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"} · Runde {s.handNo} · {s.scoring ? "mit" : "ohne"} Strafpunkte</div>
-      </header>
+    <main className={cx("p10", tv && "tv")}>
+      <GameHeader title={`Phase 10 · ${room.code}`} onLeave={onLeave}>
+        <b>{who.name}</b> ist dran{who.connected ? "" : " (offline)"} · Runde {s.handNo} · {s.scoring ? "mit" : "ohne"} Strafpunkte
+      </GameHeader>
 
       <div className="p10-layout"><div className="p10-main">
       <section className="sheet"><div className="scroll"><table>
@@ -111,7 +113,7 @@ export default function OnlinePhase10({ room, me, socket, onLeave }) {
         {room.players.map((p, pi) => {
           const theirs = s.melds.map((m, i) => ({ m, i })).filter(({ m }) => m.owner === pi);
           return (
-            <div className={"seat" + (pi === s.cur && running ? " now" : "")} key={pi}>
+            <div className={cx("seat", pi === s.cur && running && "now")} key={pi}>
               <div className="seatname">
                 {p.name}{pi === mine ? " (du)" : ""}
                 {/* Nur auf dem Handy: Dort entfällt die Übersichtstabelle, ihre Angaben stehen dann hier */}
@@ -124,7 +126,7 @@ export default function OnlinePhase10({ room, me, socket, onLeave }) {
                   const Tag = canTap ? "button" : "div";
                   const fits = canTap && canHit(m, one);
                   return (
-                    <Tag key={i} className={"meld" + (canTap ? " tap" : "") + (fits ? " fit" : "")}
+                    <Tag key={i} className={cx("meld", canTap && "tap", fits && "fit")}
                       onClick={canTap ? () => hit(m, i) : undefined}>
                       <small>{meldLabel(m)}</small>
                       <div className="cards">{(m.kind === "run" ? m.cards : [...m.cards].sort((a, b) => sortKey(a) - sortKey(b))).map((id, k) => <Card key={id} id={id} small as={m.kind === "run" ? m.lo + k : undefined} />)}</div>
@@ -225,7 +227,7 @@ export default function OnlinePhase10({ room, me, socket, onLeave }) {
           {layChoice.options.map((starts, gi) => starts.length > 1 && (
             <div className="choices" key={gi}>
               {starts.map((st) => (
-                <button key={st} type="button" className={"choice" + (layChoice.picked[gi] === st ? " on" : "")}
+                <button key={st} type="button" className={cx("choice", layChoice.picked[gi] === st && "on")}
                   onClick={() => setLayChoice({ ...layChoice, picked: layChoice.picked.map((p, k) => (k === gi ? st : p)) })}>
                   <small>Folge {st}–{st + done.groups[gi].length - 1}</small>
                   <span className="cards">{runOrder(done.groups[gi], st).map((id, k) => <Card key={id} id={id} small as={st + k} />)}</span>
@@ -257,11 +259,8 @@ export default function OnlinePhase10({ room, me, socket, onLeave }) {
           <h2>{s.stage === "over" ? `${s.names[s.winner]} gewinnt!` : s.out === null ? "Alle haben ihre Phase geschafft!" : `${s.names[s.out]} ist fertig!`}</h2>
           <p>{s.names.map((n, i) => (
             <span key={i}>{n}: {s.scoring ? `+${s.points[i]} (gesamt ${s.scores[i]}) – ` : ""}{s.laid[i] ? "Phase geschafft" : "Phase nicht geschafft"} – {s.phases[i] > 10 ? "alle Phasen durch" : s.laid[i] ? `weiter mit Phase ${s.phases[i]}` : `bleibt bei Phase ${s.phases[i]}`}<br /></span>))}</p>
-          {s.stage === "between" && (tv ? <p>Die nächste Runde startet ihr am Handy.</p>
-            : <div className="opts"><button className="wide on" onClick={() => act({ type: "next" })}>Nächste Runde</button></div>)}
-          {s.stage === "over" && (me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>)}
+          {s.stage === "between" && <NextRound tv={tv} onNext={() => act({ type: "next" })} />}
+          {s.stage === "over" && <AfterGame me={me} socket={socket} />}
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

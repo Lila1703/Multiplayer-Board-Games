@@ -1,6 +1,7 @@
 // Spiellogik für Mau-Mau – wird vom Server benutzt (Mischen, Prüfen) und vom Browser (Anzeige).
-// Skatblatt wie bei Schwimmen: id 0..31, Farbe = floor(id / 8), Wert = id % 8 (7, 8, 9, 10, B, D, K, A).
-import { SUIT_NAMES, suit, rank, cardName, shuffle } from "./schwimmen.js";
+// Gespielt wird mit dem Skatblatt aus cards.js.
+import { SUIT_NAMES, suit, rank, cardName } from "./cards.js";
+import { shuffle } from "./random.js";
 
 export const HAND = 5; // Karten pro Spieler beim Geben
 const SEVEN = 0, EIGHT = 1, JACK = 4;

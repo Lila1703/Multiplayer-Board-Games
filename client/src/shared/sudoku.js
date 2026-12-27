@@ -1,5 +1,7 @@
 // Spiellogik für Sudoku Battle – wird vom Server benutzt (Rätsel erzeugen, Eingaben prüfen) und vom Browser (Anzeige).
 // Alle lösen gleichzeitig dasselbe Sudoku. Ein Gitter ist ein Array mit 81 Feldern (zeilenweise), 0 = leer.
+import { shuffle } from "./random.js";
+
 export const LIVES = 3; // so viele Fehler darf man machen, beim letzten ist man raus
 export const PENALTY = 10000; // Strafzeit pro Fehler in Millisekunden
 export const LEVELS = { leicht: 40, mittel: 32, schwer: 26 }; // vorgegebene Zahlen
@@ -11,11 +13,7 @@ export const box = (i) => Math.floor(row(i) / 3) * 3 + Math.floor(col(i) / 3);
 // Stehen zwei Felder in derselben Zeile, Spalte oder im selben Block?
 export const sees = (a, b) => row(a) === row(b) || col(a) === col(b) || box(a) === box(b);
 
-const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
+export const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 // Zählt die Lösungen von g, höchstens bis limit. Ist limit erreicht, bleibt die zuletzt gefundene Lösung in g stehen.
 // digits = Reihenfolge, in der Ziffern probiert werden (gemischt ergibt das ein zufälliges volles Gitter).
@@ -110,8 +108,8 @@ export function act(st, pi, a, now) {
   const s = structuredClone(st);
   const err = (error) => ({ error });
   if (s.stage !== "play") return err("Die Partie ist vorbei.");
+  // Ob der Spieler Host ist, prüft der Server – nur er weiß, wer das gerade ist (z. B. wenn der erste Spieler offline ist)
   if (a.type === "finish") {
-    if (pi !== 0) return err("Nur der Host kann die Partie auswerten.");
     finish(s, now);
     return { state: s };
   }

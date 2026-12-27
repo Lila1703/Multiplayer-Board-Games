@@ -1,6 +1,6 @@
 # 🃏 SynCard
 
-Karten- und Würfelspiele für Freunde, im Browser und am Handy. Einer erstellt einen Raum und schickt den Einladungslink herum, alle anderen spielen auf ihrem eigenen Gerät mit. Man braucht keine App und kein Konto.
+Karten-, Würfel- und Brettspiele für Freunde, im Browser und am Handy. Einer erstellt einen Raum und schickt den Einladungslink herum, alle anderen spielen auf ihrem eigenen Gerät mit. Man braucht keine App und kein Konto.
 
 ---
 
@@ -25,8 +25,12 @@ Karten- und Würfelspiele für Freunde, im Browser und am Handy. Einer erstellt 
 | Schwimmen (31) | Kartenspiel | 2–8 | ✅ | – |
 | Zauberstich | Stichspiel mit Ansagen | 2–6 | ✅ | – |
 | Sternbilder | Kooperatives Kartenspiel | 2–5 | ✅ | – |
-| Glückssträhne | Kartenspiel mit Risiko | 2–8 | ✅ | – |
+| Sudoku Battle | Rätsel-Wettrennen | 2–8 | ✅ | – |
+| Mau-Mau | Kartenspiel | 2–5 | ✅ | – |
+| Durak | Kartenspiel | 2–6 | ✅ | – |
 | Eroberungsspiel | Strategiespiel | 2–6 | – | ✅ |
+
+Online braucht jedes Spiel mindestens 2 Spieler. Kniffel kann man an einem Gerät auch allein spielen.
 
 ### Mensch ärgere dich nicht
 Der Klassiker. Mit einer 6 kommst du aus dem Haus. Landest du auf einer gegnerischen Figur, fliegt sie raus. Wer zuerst alle vier Figuren im Ziel hat, gewinnt.
@@ -80,14 +84,31 @@ In deinem Zug machst du genau eine dieser drei Sachen:
 Wer ein Sternbild mit der 5 vollendet, bekommt einen Hinweis zurück. Ist der Stapel leer, kommt jeder noch einmal dran. Am Ende zählen die angelegten Karten, maximal 25 Punkte.
 **Option Gedächtnis-Modus:** Hinweise verschwinden wieder, sobald du das nächste Mal dran warst. Du musst sie dir also merken.
 
-### Glückssträhne
-Im Stapel liegen die Zahlen 0 bis 12, von jeder Zahl so viele Karten, wie sie wert ist (die 12 also zwölfmal). Reihum ziehst du eine Karte oder hörst auf und sicherst deine Punkte. Ziehst du eine Zahl, die schon vor dir liegt, bist du raus und bekommst in dieser Runde 0 Punkte. Wer 7 verschiedene Zahlen vor sich hat, beendet die Runde sofort für alle und bekommt 15 Bonuspunkte.
-- **Pluskarten** (+2 bis +10) zählen obendrauf, **×2** verdoppelt die Summe deiner Zahlen.
-- **Einfrieren:** Ein Spieler deiner Wahl (auch du selbst) muss aufhören und behält seine Punkte.
-- **Drei ziehen:** Ein Spieler deiner Wahl muss drei Karten nacheinander ziehen.
-- **Schutzschild:** Rettet dich einmal vor einer doppelten Zahl. Hast du schon eins, musst du das zweite abgeben.
+### Sudoku Battle
+Alle lösen gleichzeitig dasselbe Sudoku, und die Zeit läuft für alle ab demselben Moment. Jedes Rätsel wird neu erzeugt und hat genau eine Lösung. Vor dem Start wählt der Spielleiter die Schwierigkeit: **Leicht** (40 von 81 Zahlen vorgegeben), **Mittel** (32) oder **Schwer** (26).
 
-Wer am Ende einer Runde 200 Punkte oder mehr hat, gewinnt. Bei Gleichstand an der Spitze wird weitergespielt. Beim Ziehen zeigt das Spiel an, wie wahrscheinlich eine doppelte Zahl ist.
+- Eine richtige Zahl bleibt stehen. Eine falsche wird rot markiert, kostet ein Leben und 10 Sekunden Strafzeit.
+- Jeder hat 3 Leben. Beim dritten Fehler bist du raus.
+- Du siehst bei den anderen nur, wie weit sie sind, aber nicht ihr Gitter.
+
+Die Partie endet, sobald niemand mehr spielt. Der Spielleiter kann sie auch vorher mit **Partie jetzt auswerten** beenden. In der Rangliste stehen zuerst alle, die fertig geworden sind, sortiert nach ihrer Zeit inklusive Strafzeit. Danach kommen die anderen, sortiert nach der Zahl richtig ausgefüllter Felder.
+
+### Mau-Mau
+Gespielt wird mit einem Skatblatt (32 Karten), jeder bekommt 5. Du legst eine Karte, die in Farbe oder Wert zur obersten Karte passt. Kannst oder willst du nicht legen, ziehst du eine Karte. Passt danach eine deiner Karten, darfst du sie noch legen, sonst ist der Nächste dran.
+- **7:** Der Nächste muss 2 Karten ziehen oder selbst eine 7 legen. Dann muss der Übernächste 4 ziehen, und so weiter.
+- **8:** Der Nächste setzt aus.
+- **Bube:** Passt auf alles außer auf einen Buben und auf eine offene 7. Wer ihn legt, wünscht sich eine Farbe.
+
+Wer nur noch eine Karte hat, bekommt automatisch ein „Mau!“ angezeigt. Wer alle Karten los ist, ist fertig und bekommt einen Platz. Gespielt wird weiter, bis nur noch einer Karten hat: Er hat verloren. Ist der Stapel leer, wird der Ablagestapel neu gemischt.
+
+### Durak
+Gespielt wird mit 36 Karten (6 bis Ass), jeder bekommt 6. Die unterste Karte des Stapels liegt offen und bestimmt den Trumpf. Wer den niedrigsten Trumpf hat, greift zuerst an.
+- **Angreifen:** Der Angreifer legt seinem Nachbarn eine beliebige Karte hin. Danach dürfen er und der andere Nachbar des Verteidigers nur Karten mit Werten dazulegen, die schon auf dem Tisch liegen. Erlaubt sind höchstens 6 Angriffskarten und nie mehr offene Karten, als der Verteidiger auf der Hand hat.
+- **Abwehren:** Der Verteidiger schlägt jede Karte mit einer höheren Karte derselben Farbe oder mit einem Trumpf. Hat er alles geschlagen und legt niemand mehr etwas dazu, kommen die Karten weg und er greift als Nächster an.
+- **Aufnehmen:** Kann oder will der Verteidiger nicht schlagen, nimmt er alle Karten auf. Die Angreifer dürfen vorher noch Karten dazulegen. Beim nächsten Angriff wird er übersprungen.
+- **Schieben:** Solange noch keine Karte geschlagen ist, darf der Verteidiger eine Karte mit demselben Wert dazulegen. Dann muss sein nächster Nachbar alles abwehren, falls der genug Karten dafür hat, und wer geschoben hat, greift mit an.
+
+Nach jedem Angriff ziehen alle wieder auf 6 Karten nach, der Verteidiger als Letzter. Ist der Stapel leer und hat jemand keine Karten mehr, ist er fertig. Wer als Letzter Karten auf der Hand hat, ist der **Durak**. Werden die letzten beiden gleichzeitig fertig, gibt es keinen Durak.
 
 ### Eroberungsspiel
 Ein Strategiespiel auf einer Weltkarte mit 49 Gebieten in 8 Regionen, gespielt abwechselnd an einem Gerät. Die Gebiete werden zufällig verteilt, auf jedem steht anfangs eine Armee. Die übrigen Startarmeen setzt ihr reihum, jeweils drei.
@@ -128,7 +149,7 @@ Es gibt zwei Wege, SynCard zu betreiben:
 
 | | Render | Eigener PC (start.bat) |
 |---|---|---|
-| Adresse | fest, z. B. `https://brettspiele.onrender.com` | ändert sich bei jedem Start (`https://….trycloudflare.com`) |
+| Adresse | fest, z. B. `https://syncard.onrender.com` | ändert sich bei jedem Start (`https://….trycloudflare.com`) |
 | PC muss laufen | nein | ja, solange gespielt wird |
 | Kosten | kostenlos | kostenlos |
 | Nachteil | schläft nach 15 Min. ohne Besucher ein, der erste Aufruf dauert dann ca. 1 Minute | Fenster muss offen bleiben |
@@ -145,7 +166,7 @@ Render ist mit dem GitHub-Konto verbunden und liest die Datei [`render.yaml`](re
 
 **Danach:** Jeder Push auf `main` löst automatisch einen neuen Build aus. Den Fortschritt und die Logs findest du im Render-Dashboard unter dem Dienst.
 
-> Der Dienst heißt in der `render.yaml` noch `brettspiele`. Daraus ergibt sich die Adresse. Für eine Adresse mit `syncard` ändert man `name:` dort, solange der Name bei Render noch frei ist.
+> Die Adresse ergibt sich aus `name:` in der `render.yaml` (dort steht `syncard`) und wird beim ersten Anlegen des Dienstes festgelegt. Ist der Name bei Render schon vergeben, bekommt der Dienst eine andere Adresse. Welche das ist, steht im Render-Dashboard.
 
 ### Variante B: Auf dem eigenen PC mit start.bat
 
@@ -194,9 +215,9 @@ powershell -ExecutionPolicy Bypass -File start.ps1 -Stop  # beenden
 | *Port 3001 ist schon belegt* | `stop.bat` ausführen, oder das Programm beenden, das den Port nutzt |
 | *Der DNS-Server deines Netzwerks kennt die Adresse nicht* | In den Windows-Netzwerkeinstellungen als DNS-Server `1.1.1.1` und `1.0.0.1` eintragen |
 | *Der Tunnel liefert keine Adresse* | Internetverbindung und Firewall prüfen |
-| *Der Server hat sich sofort beendet* | Die Fehlermeldung steht im Fenster. Das komplette Log liegt in `%TEMP%\kniffel-server.log` (und `.err`) |
+| *Der Server hat sich sofort beendet* | Die Fehlermeldung steht im Fenster. Das komplette Log liegt in `%TEMP%\syncard-server.log` (und `.err`) |
 
-Das Log des Tunnels liegt in `%TEMP%\kniffel-tunnel.log`.
+Das Log des Tunnels liegt in `%TEMP%\syncard-tunnel.log`.
 
 ### Nur lokal (ohne Tunnel)
 
@@ -212,19 +233,47 @@ Andere Geräte im selben WLAN erreichen den Server über die IP-Adresse des PCs,
 
 ## Projektaufbau
 
+Technik: **JavaScript** durchgehend, im Browser **React 19** mit **Vite**, auf dem Server **Node.js** mit **Express** und **Socket.IO**. Es gibt keine Datenbank: Die Räume liegen nur im Arbeitsspeicher des Servers und werden eine Stunde, nachdem der Letzte gegangen ist, gelöscht.
+
 ```
-├── server/index.js        Node-Server (Express + Socket.IO): Räume, Spieler, Spielzüge
-├── client/                React-App (Vite)
+├── server/index.js          Node-Server (Express + Socket.IO): Räume, Lobby, Spielleiter,
+│                            Wiederverbinden, Fernseher-Modus, Spielzüge aller Online-Spiele
+├── client/                  React-App (Vite)
+│   ├── public/              Logo und Favicons
 │   └── src/
-│       ├── App.jsx        Startseite mit der Spielauswahl
-│       ├── games/         Spiele für ein Gerät (Kniffel, Mensch ärgere dich nicht, Eroberungsspiel)
-│       ├── online/        Online-Ansichten der Spiele und die Lobby (Online.jsx)
-│       └── shared/        Spiellogik, die Server und Browser gemeinsam nutzen
-├── render.yaml            Konfiguration für Render
-├── start.bat / start.ps1  Lokal starten inkl. Cloudflare-Tunnel
-└── stop.bat               Lokalen Server und Tunnel beenden
+│       ├── App.jsx          Hauptmenü: lokal oder online spielen, Auswahl der lokalen Spiele
+│       ├── cx.js            Hilfsfunktion zum Zusammensetzen von CSS-Klassen
+│       ├── games/
+│       │   ├── catalog.js   Liste aller Spiele: Name, Kurztext, Höchstzahl der Spieler, noTv, localOnly
+│       │   ├── kniffel/     Kniffel an einem Gerät (der Würfel Die wird auch online benutzt)
+│       │   ├── ludo/        Mensch ärgere dich nicht an einem Gerät, Board.jsx = Spielfeld (auch online)
+│       │   └── eroberung/   Eroberungsspiel (wird erst geladen, wenn man es öffnet)
+│       ├── online/
+│       │   ├── Online.jsx   Verbindung zum Server, Startseite (Name, Beitreten, Raum erstellen), Verlassen
+│       │   ├── Lobby.jsx    Lobby am Handy und am Fernseher: Spielauswahl, Optionen, QR-Code, Spielerliste
+│       │   ├── GameParts.jsx    Bausteine aller Online-Spiele: Kopfzeile, „Nochmal spielen“, „Nächste Runde“
+│       │   ├── PlayingCard.jsx  Spielkarte mit französischem Blatt (Schwimmen, Mau-Mau, Durak) und die
+│       │   │                    verdeckten Hände der Spieler (Rückseite mit Logo: CardBack.css)
+│       │   └── Online<Spiel>.jsx + <Spiel>.css   Online-Ansicht jedes Spiels
+│       ├── shared/          Spiellogik ohne React, die Server und Browser gemeinsam nutzen
+│       │   ├── <spiel>.js   Regeln eines Spiels
+│       │   ├── cards.js     Französisches Blatt: Farben, Kartennamen, Skatblatt
+│       │   └── random.js    Mischen und Würfeln
+│       └── components/      GameTile und GameArt (Kacheln und Motive der Spiele), Die3D + dice.js
+│                            (3D-Würfel und Würfelanimation), PlayerSetup (Namen für lokale Spiele),
+│                            Choice (Umschalter mit mehreren Knöpfen)
+├── render.yaml              Konfiguration für Render
+├── start.bat / start.ps1    Lokal starten inkl. Cloudflare-Tunnel
+└── stop.bat                 Lokalen Server und Tunnel beenden
 ```
 
-Der Server entscheidet über alle Spielzüge (Mischen, Regeln prüfen) und schickt jedem Spieler nur das, was er sehen darf. Die Regeln jedes Spiels stehen in `client/src/shared/<spiel>.js`.
+Der Server entscheidet über alle Spielzüge (Mischen, Regeln prüfen). Der Browser schickt nur Aktionen, z. B. „Karte ziehen“. Der Server prüft sie mit der Spiellogik und schickt danach jedem Spieler über die `view`-Funktion des Spiels nur das, was er sehen darf. Die Regeln jedes Spiels stehen in `client/src/shared/<spiel>.js`. Die lokalen Spiele nutzen dieselbe Spiellogik.
 
-**Neues Spiel hinzufügen:** Spiellogik in `shared/` anlegen, in `server/index.js` eintragen (`GAMES`, `MAX_PLAYERS`) und eine Ansicht in `online/` bauen. Für den Fernseher-Modus bekommt die Ansicht `me.tv` (die eigene Hand ausblenden) und die `view`-Funktion den Spielerindex `-1` (keine Hand verraten). Soll das Spiel nicht im Fernseher-Modus laufen, kommt es in `NO_TV` (Server) und bekommt `noTv` in `games/catalog.js`.
+**Neues Online-Spiel hinzufügen:**
+1. **Spiellogik** in `client/src/shared/<spiel>.js` anlegen: `create…(names, opts)`, `act(state, spieler, aktion)` (liefert `{ state }` oder `{ error }`) und `view…(state, spieler)`.
+2. **Server** (`server/index.js`): das Spiel in die Tabelle `GAMES` eintragen, mit `max`, `create`, `view`, einem eigenen Ereignis `event: "<kürzel>:act"` und `act`. Neue Optionen kommen zusätzlich in `readOptions`.
+3. **Katalog** (`games/catalog.js`): Eintrag mit `id`, `name`, `desc` und `max` (muss zu `GAMES` im Server passen).
+4. **Ansicht** `online/Online<Spiel>.jsx` bauen (Kopfzeile und Endknöpfe gibt es fertig in `GameParts.jsx`) und in `Online.jsx` in `VIEWS` eintragen. Optionen für die Lobby kommen in `GameOptions` in `Lobby.jsx` und in `DEFAULT_OPTIONS` in `Online.jsx`.
+5. **Motiv** für die Kachel in `components/GameArt.jsx` ergänzen.
+
+Die Partie gilt als beendet, sobald der Zustand `stage: "over"` hat. Für den Fernseher-Modus bekommt die Ansicht `me.tv` (die eigene Hand ausblenden) und die `view`-Funktion den Spielerindex `-1` (keine Hand verraten). Soll das Spiel nicht im Fernseher-Modus laufen, bekommt es `noTv: true` in `GAMES` (Server) und in `games/catalog.js`.
