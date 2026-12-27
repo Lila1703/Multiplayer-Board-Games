@@ -118,7 +118,8 @@ Im Stapel liegen die Zahlen 0 bis 12, von jeder Zahl so viele Karten, wie sie we
 - **Drei ziehen:** Ein Spieler deiner Wahl muss drei Karten nacheinander ziehen.
 - **Schutzschild:** Rettet dich einmal vor einer doppelten Zahl. Hast du schon eins, musst du das zweite abgeben.
 
-Wer am Ende einer Runde 200 Punkte oder mehr hat, gewinnt. Bei Gleichstand an der Spitze wird weitergespielt. Beim Ziehen zeigt das Spiel an, wie wahrscheinlich eine doppelte Zahl ist.
+Wer am Ende einer Runde 200 Punkte oder mehr hat, gewinnt. Bei Gleichstand an der Spitze wird weitergespielt.
+**Option Risiko-Anzeige** (Standard: aus): Wer dran ist, sieht, wie wahrscheinlich die nächste Karte eine doppelte Zahl ist. Ohne die Anzeige muss jeder das selbst einschätzen.
 
 ### Eroberungsspiel
 Ein Strategiespiel auf einer Weltkarte mit 49 Gebieten in 8 Regionen, gespielt abwechselnd an einem Gerät. Die Gebiete werden zufällig verteilt, auf jedem steht anfangs eine Armee. Die übrigen Startarmeen setzt ihr reihum, jeweils drei.

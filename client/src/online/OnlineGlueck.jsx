@@ -58,7 +58,7 @@ export default function OnlineGlueck({ room, me, socket, onLeave }) {
   const act = (a) => { setBusy(true); socket.emit("gl:act", a, (res) => { setBusy(false); setErr(res?.error || ""); }); };
   const who = room.players[actor];
   const p = mine >= 0 ? s.players[mine] : null;
-  const risk = p ? Math.round(bustChance(s.risk, p.cards) * 100) : 0;
+  const risk = p && s.risk ? Math.round(bustChance(s.risk, p.cards) * 100) : null; // null = Anzeige aus (Lobby-Option)
   const shield = p?.cards.includes("chance");
   const hint = err || (!p || !playing ? ""
     : choosing ? ""
@@ -112,7 +112,7 @@ export default function OnlineGlueck({ room, me, socket, onLeave }) {
       {/* dock: Auf dem Handy kleben die Knöpfe am unteren Bildschirmrand (index.css) */}
       {!tv && p && <section className="panel dock">
         <h3>Deine Runde <span className="points">· {p.status === "bust" ? 0 : roundPoints(p)} Punkte</span>
-          {myTurn && p.cards.length > 0 && <span className="gl-risk"> · Risiko {shield ? "🛡️ geschützt" : `${risk} %`}</span>}</h3>
+          {myTurn && risk !== null && p.cards.length > 0 && <span className="gl-risk"> · Risiko {shield ? "🛡️ geschützt" : `${risk} %`}</span>}</h3>
         {choosing && (
           <>
             <p className="gl-ask">{s.pending.card === "chance" ? "Du hast schon ein Schutzschild – wem gibst du das zweite?"

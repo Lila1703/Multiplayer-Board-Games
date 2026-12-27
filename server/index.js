@@ -58,6 +58,7 @@ const readOptions = (o) => ({
   noEven: o.noEven !== false, // Zauberstich: Ansagen dürfen nicht aufgehen
   memory: !!o.memory, // Sternbilder: Gedächtnis-Modus
   difficulty: ["leicht", "mittel", "schwer"].includes(o.difficulty) ? o.difficulty : "mittel", // Sudoku
+  showRisk: !!o.showRisk, // Glückssträhne: Risiko beim Ziehen anzeigen
 });
 
 // ---------- Räume ----------

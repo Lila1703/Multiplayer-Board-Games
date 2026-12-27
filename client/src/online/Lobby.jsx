@@ -175,7 +175,16 @@ function GameOptions({ game, opts, setOpt }) {
     case "durak":
       return <p>Für 2–6 Spieler mit 36 Karten: Greif deinen Sitznachbarn an. Schlägt er alle Karten, kommen sie weg – sonst nimmt er sie auf. Auch sein anderer Nachbar darf Karten dazulegen, und mit einer Karte gleichen Werts kann der Verteidiger den Angriff weiterschieben. Wer als Letzter Karten hat, ist der Durak.</p>;
     case "glueck":
-      return <p>Für 2–8 Spieler: Reihum ziehst du eine Karte oder hörst auf. Ziehst du eine Zahl doppelt, ist die Runde für dich vorbei – ohne Punkte. Wer 7 verschiedene Zahlen schafft, beendet die Runde und bekommt 15 Bonuspunkte. Wer zuerst 200 Punkte hat, gewinnt.</p>;
+      return (
+        <>
+          <p>Für 2–8 Spieler: Reihum ziehst du eine Karte oder hörst auf. Ziehst du eine Zahl doppelt, ist die Runde für dich vorbei – ohne Punkte. Wer 7 verschiedene Zahlen schafft, beendet die Runde und bekommt 15 Bonuspunkte. Wer zuerst 200 Punkte hat, gewinnt.</p>
+          <p>Risiko-Anzeige:</p>
+          <Choice value={opts.showRisk} onChange={setOpt("showRisk")} options={[[false, "Aus – selbst einschätzen"], [true, "An"]]} />
+          <p>{opts.showRisk
+            ? "Wer dran ist, sieht, wie wahrscheinlich die nächste Karte eine Zahl ist, die er schon hat."
+            : "Wie am Tisch: Wie riskant die nächste Karte ist, muss jeder selbst abschätzen."}</p>
+        </>
+      );
     default:
       return null;
   }

@@ -57,8 +57,9 @@ function startRound(s) {
   log(s, `Runde ${s.roundNo} – ${s.names[s.starter]} fängt an.`);
 }
 
-export function createGlueck(names) {
-  const s = { names, totals: names.map(() => 0), roundNo: 1, starter: 0, deck: shuffle(fullDeck()), discard: [], log: [], winner: null };
+// opts.showRisk: Wer dran ist, sieht die Wahrscheinlichkeit einer doppelten Zahl (in der Lobby wählbar, Standard aus)
+export function createGlueck(names, opts = {}) {
+  const s = { names, showRisk: !!opts?.showRisk, totals: names.map(() => 0), roundNo: 1, starter: 0, deck: shuffle(fullDeck()), discard: [], log: [], winner: null };
   startRound(s);
   return s;
 }
@@ -165,9 +166,9 @@ function advance(s) {
   endRound(s);
 }
 
-// Alles ist offen – nur die Reihenfolge des Stapels bleibt geheim
+// Alles ist offen – nur die Reihenfolge des Stapels bleibt geheim. Die Risiko-Zahlen gibt es nur, wenn der Host sie eingeschaltet hat.
 export function viewGlueck(s) {
-  return { ...s, deck: s.deck.length, discard: s.discard.length, risk: riskTable(s) };
+  return { ...s, deck: s.deck.length, discard: s.discard.length, risk: s.showRisk ? riskTable(s) : null };
 }
 
 // Für jede Zahl: Wie viele Karten mit ihr liegen noch im Stapel? Das kann jeder am Tisch selbst abzählen, weil alle Karten offen liegen.

@@ -27,6 +27,7 @@ const DEFAULT_OPTIONS = {
   noEven: true, // Zauberstich: Ansagen dürfen nicht aufgehen?
   memory: false, // Sternbilder: Gedächtnis-Modus (Hinweise verschwinden wieder)?
   difficulty: "mittel", // Sudoku Battle: leicht, mittel oder schwer
+  showRisk: false, // Glückssträhne: Risiko einer doppelten Zahl anzeigen? (Standard: selbst einschätzen)
 };
 
 const socket = io({ autoConnect: false });
