@@ -28,6 +28,7 @@ Karten-, Würfel- und Brettspiele für Freunde, im Browser und am Handy. Einer e
 | Sudoku Battle | Rätsel-Wettrennen | 2–8 | ✅ | – |
 | Mau-Mau | Kartenspiel | 2–5 | ✅ | – |
 | Durak | Kartenspiel | 2–6 | ✅ | – |
+| Glückssträhne | Kartenspiel mit Risiko | 2–8 | ✅ | – |
 | Eroberungsspiel | Strategiespiel | 2–6 | – | ✅ |
 
 Online braucht jedes Spiel mindestens 2 Spieler. Kniffel kann man an einem Gerät auch allein spielen.
@@ -109,6 +110,15 @@ Gespielt wird mit 36 Karten (6 bis Ass), jeder bekommt 6. Die unterste Karte des
 - **Schieben:** Solange noch keine Karte geschlagen ist, darf der Verteidiger eine Karte mit demselben Wert dazulegen. Dann muss sein nächster Nachbar alles abwehren, falls der genug Karten dafür hat, und wer geschoben hat, greift mit an.
 
 Nach jedem Angriff ziehen alle wieder auf 6 Karten nach, der Verteidiger als Letzter. Ist der Stapel leer und hat jemand keine Karten mehr, ist er fertig. Wer als Letzter Karten auf der Hand hat, ist der **Durak**. Werden die letzten beiden gleichzeitig fertig, gibt es keinen Durak.
+
+### Glückssträhne
+Im Stapel liegen die Zahlen 0 bis 12, von jeder Zahl so viele Karten, wie sie wert ist (die 12 also zwölfmal). Reihum ziehst du eine Karte oder hörst auf und sicherst deine Punkte. Ziehst du eine Zahl, die schon vor dir liegt, bist du raus und bekommst in dieser Runde 0 Punkte. Wer 7 verschiedene Zahlen vor sich hat, beendet die Runde sofort für alle und bekommt 15 Bonuspunkte.
+- **Pluskarten** (+2 bis +10) zählen obendrauf, **×2** verdoppelt die Summe deiner Zahlen.
+- **Einfrieren:** Ein Spieler deiner Wahl (auch du selbst) muss aufhören und behält seine Punkte.
+- **Drei ziehen:** Ein Spieler deiner Wahl muss drei Karten nacheinander ziehen.
+- **Schutzschild:** Rettet dich einmal vor einer doppelten Zahl. Hast du schon eins, musst du das zweite abgeben.
+
+Wer am Ende einer Runde 200 Punkte oder mehr hat, gewinnt. Bei Gleichstand an der Spitze wird weitergespielt. Beim Ziehen zeigt das Spiel an, wie wahrscheinlich eine doppelte Zahl ist.
 
 ### Eroberungsspiel
 Ein Strategiespiel auf einer Weltkarte mit 49 Gebieten in 8 Regionen, gespielt abwechselnd an einem Gerät. Die Gebiete werden zufällig verteilt, auf jedem steht anfangs eine Armee. Die übrigen Startarmeen setzt ihr reihum, jeweils drei.

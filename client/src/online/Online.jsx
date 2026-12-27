@@ -9,6 +9,7 @@ import OnlineSternbilder from "./OnlineSternbilder";
 import OnlineSudoku from "./OnlineSudoku";
 import OnlineMauMau from "./OnlineMauMau";
 import OnlineDurak from "./OnlineDurak";
+import OnlineGlueck from "./OnlineGlueck";
 import { Lobby, TvLobby } from "./Lobby";
 import GameTile from "../components/GameTile";
 import Choice from "../components/Choice";
@@ -18,7 +19,7 @@ import "./Tv.css";
 // Ansicht jedes Online-Spiels
 const VIEWS = {
   ludo: OnlineLudo, kniffel: OnlineKniffel, phase10: OnlinePhase10, schwimmen: OnlineSchwimmen, zauberstich: OnlineZauberstich,
-  sternbilder: OnlineSternbilder, sudoku: OnlineSudoku, maumau: OnlineMauMau, durak: OnlineDurak,
+  sternbilder: OnlineSternbilder, sudoku: OnlineSudoku, maumau: OnlineMauMau, durak: OnlineDurak, glueck: OnlineGlueck,
 };
 // Optionen, die der Host in der Lobby wählt (der Server prüft sie noch einmal)
 const DEFAULT_OPTIONS = {

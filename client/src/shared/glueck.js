@@ -4,6 +4,8 @@
 //
 // Karten sind kurze Texte: "n0" … "n12" Zahlen, "+2" … "+10" Pluskarten, "x2" verdoppelt die Zahlen,
 // "freeze" (Einfrieren), "three" (Drei ziehen), "chance" (Schutzschild).
+import { shuffle } from "./random.js";
+
 export const GOAL = 200;
 export const SEVEN = 7; // so viele verschiedene Zahlen beenden die Runde
 export const SEVEN_BONUS = 15;
@@ -24,10 +26,6 @@ export function fullDeck() {
   return d;
 }
 
-export const shuffle = (a) => {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 
 export const uniqueNums = (cards) => new Set(cards.filter(isNum)).size;
 

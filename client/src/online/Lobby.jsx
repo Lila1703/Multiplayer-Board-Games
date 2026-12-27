@@ -174,6 +174,8 @@ function GameOptions({ game, opts, setOpt }) {
       return <p>Für 2–5 Spieler: 7 heißt zwei ziehen, 8 heißt aussetzen, der Bube wünscht eine Farbe. Wer alle Karten los ist, ist fertig – der Letzte mit Karten verliert.</p>;
     case "durak":
       return <p>Für 2–6 Spieler mit 36 Karten: Greif deinen Sitznachbarn an. Schlägt er alle Karten, kommen sie weg – sonst nimmt er sie auf. Auch sein anderer Nachbar darf Karten dazulegen, und mit einer Karte gleichen Werts kann der Verteidiger den Angriff weiterschieben. Wer als Letzter Karten hat, ist der Durak.</p>;
+    case "glueck":
+      return <p>Für 2–8 Spieler: Reihum ziehst du eine Karte oder hörst auf. Ziehst du eine Zahl doppelt, ist die Runde für dich vorbei – ohne Punkte. Wer 7 verschiedene Zahlen schafft, beendet die Runde und bekommt 15 Bonuspunkte. Wer zuerst 200 Punkte hat, gewinnt.</p>;
     default:
       return null;
   }

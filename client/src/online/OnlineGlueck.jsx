@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { GOAL, SEVEN, SEVEN_BONUS, ACTION_NAMES, isNum, num, isMod, uniqueNums, roundPoints, targets, bustChance, cardName } from "../shared/glueck";
+import { cx } from "../cx";
+import { GameHeader, AfterGame, NextRound } from "./GameParts";
 import "./Schwimmen.css"; // Grundlayout (.sw: Panels, Knöpfe, Regeln, Ergebnisliste)
 import "./Glueck.css";
 
@@ -11,7 +13,7 @@ function GCard({ c, bust }) {
   if (isNum(c)) {
     const n = num(c);
     return (
-      <span className={"gcard num" + (bust ? " bust" : "")} style={{ "--c": NUM_COLORS[n] }} aria-label={`${n}${bust ? " (doppelt)" : ""}`}>
+      <span className={cx("gcard num", bust && "bust")} style={{ "--c": NUM_COLORS[n] }} aria-label={`${n}${bust ? " (doppelt)" : ""}`}>
         <span className="corner" aria-hidden="true">{n}</span><b aria-hidden="true">{n}</b>
       </span>
     );
@@ -68,21 +70,17 @@ export default function OnlineGlueck({ room, me, socket, onLeave }) {
     : `${who.name} ist dran …`);
 
   return (
-    <main className={"sw gl" + (tv ? " tv" : "")}>
-      <header>
-        <button className="ghost" style={{ margin: 0 }} onClick={onLeave}>← Verlassen</button>
-        <h1>Glückssträhne · {room.code}</h1>
-        <div className="status" aria-live="polite">
-          {playing && <><b>{who.name}</b> {s.pending ? "wählt ein Ziel" : "ist dran"}{who.connected ? "" : " (offline)"} · </>}Runde {s.roundNo} · Ziel {GOAL}
-        </div>
-      </header>
+    <main className={cx("sw gl", tv && "tv")}>
+      <GameHeader title={`Glückssträhne · ${room.code}`} onLeave={onLeave}>
+        {playing && <><b>{who.name}</b> {s.pending ? "wählt ein Ziel" : "ist dran"}{who.connected ? "" : " (offline)"} · </>}Runde {s.roundNo} · Ziel {GOAL}
+      </GameHeader>
 
       <section className="gl-lanes">
         {room.players.map((pl, i) => {
           const q = s.players[i];
           const live = roundPoints(q);
           return (
-            <div key={i} className={"gl-lane" + (playing && i === actor ? " active" : "") + (q.status !== "in" ? " " + q.status : "")}>
+            <div key={i} className={cx("gl-lane", playing && i === actor && "active", q.status !== "in" && q.status)}>
               <div className="gl-head">
                 <span className="gl-name">{pl.name}{i === mine ? " (du)" : ""}{pl.connected ? "" : " – offline"}</span>
                 {q.status !== "in" && <span className="tag closed">{STATUS[q.status]}</span>}
@@ -154,7 +152,7 @@ export default function OnlineGlueck({ room, me, socket, onLeave }) {
             : `Runde ${s.roundNo} vorbei`}</h2>
           <div className="results">
             {s.names.map((_, i) => i).sort((a, b) => s.totals[b] - s.totals[a]).map((i) => (
-              <div key={i} className={"res" + (s.players[i].status === "bust" ? " lost" : "")}>
+              <div key={i} className={cx("res", s.players[i].status === "bust" && "lost")}>
                 <div className="res-head">
                   <b>{s.names[i]}</b>
                   <span>{s.players[i].status === "bust" ? "doppelt · 0" : `+${s.result.pts[i]}`} → <b>{s.totals[i]}</b></span>
@@ -165,11 +163,8 @@ export default function OnlineGlueck({ room, me, socket, onLeave }) {
             ))}
           </div>
           {s.stage === "between" && Math.max(...s.totals) >= GOAL && <p>Gleichstand an der Spitze – es geht noch eine Runde weiter!</p>}
-          {s.stage === "between" && (tv ? <p>Die nächste Runde startet ihr am Handy.</p>
-            : <div className="opts"><button className="wide on" onClick={() => act({ type: "next" })}>Nächste Runde</button></div>)}
-          {s.stage === "over" && (me.host
-            ? <div className="opts"><button className="wide on" onClick={() => socket.emit("start")}>Nochmal spielen</button><button className="wide" onClick={() => socket.emit("lobby")}>Etwas anderes spielen</button></div>
-            : <p>Warte auf den Host …</p>)}
+          {s.stage === "between" && <NextRound tv={tv} onNext={() => act({ type: "next" })} />}
+          {s.stage === "over" && <AfterGame me={me} socket={socket} />}
           <button className="ghost" onClick={onLeave}>Raum verlassen</button>
         </div></div>
       )}

@@ -15,6 +15,7 @@ import { createSternbilder, act as sternbilderAct, viewSternbilder } from "../cl
 import { createSudoku, act as sudokuAct, viewSudoku } from "../client/src/shared/sudoku.js";
 import { createMauMau, act as mauMauAct, viewMauMau } from "../client/src/shared/maumau.js";
 import { createDurak, act as durakAct, viewDurak } from "../client/src/shared/durak.js";
+import { createGlueck, act as glueckAct, viewGlueck } from "../client/src/shared/glueck.js";
 
 const PORT = process.env.PORT || 3001;
 const ROOM_TTL = 60 * 60 * 1000; // leere Räume werden nach einer Stunde gelöscht
@@ -47,6 +48,7 @@ const GAMES = {
   },
   maumau: { max: 5, create: createMauMau, view: viewMauMau, event: "mm:act", act: mauMauAct },
   durak: { max: 6, create: createDurak, view: viewDurak, event: "dk:act", act: durakAct },
+  glueck: { max: 8, create: createGlueck, view: viewGlueck, event: "gl:act", act: glueckAct },
 };
 const isGame = (id) => typeof id === "string" && Object.hasOwn(GAMES, id);
 
